@@ -945,6 +945,216 @@
       }
     }
 
+    .calc-log {
+      --tint: #FFF8E3;
+      --shade: #DECF9F;
+      margin-top: 24px
+    }
+
+    .calc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 10px
+    }
+
+    .calc-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1 1 260px
+    }
+
+    .calc-file {
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      font: 700 13px var(--f-mono);
+      cursor: pointer
+    }
+
+    .calc-file[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--cream)
+    }
+
+    .calc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .calc-actions .btn {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 14px;
+      box-shadow: 2px 2px 0 var(--ink)
+    }
+
+    .calc-status {
+      font-size: 14px;
+      padding: 7px 10px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      margin-bottom: 12px
+    }
+
+    .calc-methods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .calc-mbtn {
+      flex: 1 1 220px;
+      min-height: 46px;
+      padding: 8px 14px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      box-shadow: 3px 3px 0 var(--ink);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform .08s, box-shadow .08s, background .12s
+    }
+
+    .calc-mbtn b {
+      font: 700 15px var(--f-head)
+    }
+
+    .calc-mbtn small {
+      font: 500 13px var(--f-mono);
+      opacity: .85
+    }
+
+    .calc-mbtn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--cream);
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink)
+    }
+
+    .calc-mbtn[aria-pressed="true"] small {
+      color: var(--amber);
+      opacity: 1
+    }
+
+    .calc-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .calc-sum {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      font: 500 14px var(--f-mono)
+    }
+
+    .calc-step {
+      background: #fff;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 #D9C58C;
+      padding: 10px 14px;
+      font: 400 14.5px/1.6 var(--f-mono)
+    }
+
+    .calc-step.step0 {
+      background: #FFFDF4;
+      border-width: 2px;
+      box-shadow: 3px 3px 0 var(--amber)
+    }
+
+    .calc-step.final {
+      background: #E7F4EC;
+      border-color: var(--prey);
+      box-shadow: 3px 3px 0 #9CCFB0
+    }
+
+    .calc-sh {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px 14px;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(23, 33, 43, .25);
+      font-weight: 700;
+      font-size: 15px
+    }
+
+    .calc-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      background: var(--amber);
+      border: 1.5px solid var(--ink);
+      font-size: 12px;
+      margin-right: 6px
+    }
+
+    .calc-eqbox {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-weight: 500
+    }
+
+    .calc-line {
+      white-space: pre-wrap;
+      word-break: break-word
+    }
+
+    .calc-res {
+      margin-top: 6px;
+      padding: 5px 9px;
+      background: #FFF6E0;
+      border-left: 4px solid var(--ink);
+      font-weight: 700
+    }
+
+    .calc-r {
+      color: #1B6B3C;
+      font-weight: 700
+    }
+
+    .calc-w {
+      color: #A62E1C;
+      font-weight: 700
+    }
+
+    .calc-dots {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 0;
+      color: var(--ink);
+      font: 700 15px/1 var(--f-mono)
+    }
+
+    .calc-pre {
+      font: 400 14px/1.6 var(--f-mono);
+      background: #FFFDF6;
+      border: 2px solid var(--ink);
+      padding: 12px 14px;
+      max-height: 540px;
+      overflow: auto;
+      white-space: pre;
+      margin: 0
+    }
+
     footer.sheet-foot {
       border-top: 2px solid var(--ink);
       background: var(--forest);
@@ -1024,11 +1234,11 @@
       background: var(--forest);
       color: var(--cream);
       border-right: 2px solid var(--ink);
-      padding: clamp(24px, 5vw, 60px) clamp(24px, 4vw, 56px) clamp(24px, 4vw, 48px);
+      padding: clamp(22px, 4.2vh, 56px) clamp(24px, 4vw, 56px) clamp(22px, 3.6vh, 44px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 32px;
+      gap: clamp(18px, 3vh, 32px);
       min-width: 0
     }
 
@@ -1050,7 +1260,9 @@
     }
 
     .sp-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font: 700 12.5px var(--f-mono);
       letter-spacing: .08em;
       text-transform: uppercase;
@@ -1059,6 +1271,26 @@
       padding: 5px 10px;
       border: 2px solid var(--ink);
       box-shadow: 3px 3px 0 var(--ink)
+    }
+
+    .sp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--btn-green);
+      border: 1.5px solid var(--ink);
+      animation: spDot 1.8s ease-in-out infinite
+    }
+
+    @keyframes spDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1
+      }
+      50% {
+        transform: scale(1.35);
+        opacity: .65
+      }
     }
 
     .sp-main {
@@ -1090,7 +1322,15 @@
       font: 700 13px var(--f-mono);
       padding: 4px 10px;
       border: 2px solid rgba(255, 246, 224, .7);
-      color: var(--cream)
+      background: rgba(255, 246, 224, .06);
+      color: var(--cream);
+      transition: background .18s ease, border-color .18s ease, transform .18s ease
+    }
+
+    .sp-chip:hover {
+      background: rgba(242, 182, 50, .18);
+      border-color: var(--amber);
+      transform: translateY(-2px)
     }
 
     .sp-bottom {
@@ -1128,6 +1368,29 @@
       font-size: 16px
     }
 
+    .sp-names li {
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: opacity .45s ease-out, transform .45s cubic-bezier(.22, 1, .36, 1)
+    }
+
+    .splash.go .sp-names li:nth-child(1) {
+      transition-delay: .56s
+    }
+
+    .splash.go .sp-names li:nth-child(2) {
+      transition-delay: .66s
+    }
+
+    .splash.go .sp-names li:nth-child(3) {
+      transition-delay: .76s
+    }
+
+    .splash.go .sp-names li {
+      opacity: 1;
+      transform: none
+    }
+
     .sp-names li::before {
       content: "▪ ";
       color: var(--amber)
@@ -1161,19 +1424,40 @@
       box-shadow: 5px 5px 0 var(--amber);
       font: 700 22px var(--f-head);
       cursor: pointer;
-      transition: transform .08s ease-out, box-shadow .08s ease-out, background .12s
+      transition: transform .1s ease-out, box-shadow .1s ease-out, background .14s
+    }
+
+    .splash.go .sp-ok {
+      animation: spCtaPulse 2.8s ease-in-out 1.2s infinite
+    }
+
+    .sp-ok:hover,
+    .sp-ok:focus-visible {
+      animation: none
+    }
+
+    @keyframes spCtaPulse {
+      0%, 72%, 100% {
+        box-shadow: 5px 5px 0 var(--amber)
+      }
+      84% {
+        box-shadow: 7px 7px 0 var(--amber);
+        transform: translate(-1px, -1px)
+      }
     }
 
     .sp-ok span {
-      transition: transform .15s ease-out
+      transition: transform .18s cubic-bezier(.22, 1, .36, 1)
     }
 
     .sp-ok:hover {
-      background: var(--amber)
+      background: var(--amber);
+      transform: translate(-1px, -1px);
+      box-shadow: 6px 6px 0 var(--ink)
     }
 
     .sp-ok:hover span {
-      transform: translateX(4px)
+      transform: translateX(5px)
     }
 
     .sp-ok:active {
@@ -1192,7 +1476,8 @@
       position: absolute;
       inset: 0;
       width: 100%;
-      height: 100%
+      height: 100%;
+      cursor: crosshair
     }
 
     .cartouche {
@@ -1243,12 +1528,22 @@
 
     .sp-t {
       opacity: 0;
-      transition: opacity .6s ease-out;
+      transform: translateY(18px);
+      transition: opacity .65s ease-out, transform .65s cubic-bezier(.22, 1, .36, 1);
       transition-delay: var(--d, 0s)
     }
 
     .splash.go .sp-t {
-      opacity: 1
+      opacity: 1;
+      transform: none
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .sp-t,
+      .sp-names li {
+        opacity: 1;
+        transform: none
+      }
     }
 
     @media (max-width:820px) {
@@ -1338,14 +1633,14 @@
     }
 
     /* --tb = measured top-bar height (set in JS). The pinned frame fills the viewport below the bar and centers its content vertically.
-   Scroll travel is 165vh per stage: the drawings advance about 30% slower per scroll distance than before. */
+   Scroll travel is 206.25vh per stage (-20% scroll speed), 325vh for #st5, and 467vh for #st1 (-20% then -25% scroll speed). */
     :root {
       --tb: 76px
     }
 
     .stage {
       position: relative;
-      height: calc(100vh - var(--tb) + 165vh);
+      height: calc(100vh - var(--tb) + 206.25vh);
       scroll-margin-top: var(--tb)
     }
 
@@ -1416,12 +1711,17 @@
       font-size: .72em
     }
 
+    #st1 {
+      height: calc(100vh - var(--tb) + 467vh)
+    }
+
     #st5 {
-      height: calc(100vh - var(--tb) + 260vh)
+      height: calc(100vh - var(--tb) + 325vh)
     }
 
     @media (max-width:900px),
     (max-height:700px) {
+      #st1,
       #st5 {
         height: auto
       }
@@ -1585,13 +1885,13 @@
   <div id="splash" class="splash" role="dialog" aria-modal="true" aria-labelledby="sp-title">
     <canvas id="spGrid" aria-hidden="true"></canvas>
     <div class="splash-side">
-      <div class="sp-t" style="--d:0s"><span class="sp-badge">Modeling &amp; Simulation · 2026/2027</span></div>
+      <div class="sp-t" style="--d:.05s"><span class="sp-badge"><span class="sp-dot" aria-hidden="true"></span>Modeling &amp; Simulation · 2026/2027</span></div>
       <div class="sp-main">
-        <p class="sp-kicker sp-t" style="--d:.08s">Model · numerical solvers · live simulation</p>
-        <h1 id="sp-title" class="sp-t" style="--d:.15s">Predator–Prey Ecosystem Simulation</h1>
-        <p class="sp-sub sp-t" style="--d:.3s">Rabbits, wolves, two equations and two solvers: watch the cycles appear,
+        <p class="sp-kicker sp-t" style="--d:.12s">Model · numerical solvers · live simulation</p>
+        <h1 id="sp-title" class="sp-t" style="--d:.2s">Predator–Prey Ecosystem Simulation</h1>
+        <p class="sp-sub sp-t" style="--d:.32s">Rabbits, wolves, two equations and two solvers: watch the cycles appear,
           then see why the method matters.</p>
-        <div class="sp-chips sp-t" style="--d:.4s" aria-label="Topics"><span class="sp-chip">Lotka–Volterra</span><span
+        <div class="sp-chips sp-t" style="--d:.42s" aria-label="Topics"><span class="sp-chip">Lotka–Volterra</span><span
             class="sp-chip">Euler</span><span class="sp-chip">Runge–Kutta 4</span></div>
       </div>
       <div class="sp-bottom sp-t" style="--d:.5s">
@@ -1609,9 +1909,9 @@
       </div>
     </div>
     <div class="sp-plot"><canvas id="spPlot" role="img"
-        aria-label="Phase portrait of rabbits against wolves: closed orbits around the equilibrium (25, 10), drawn by a pen plotter."></canvas>
+        aria-label="Interactive phase portrait of rabbits against wolves: closed orbits and live trajectories around the equilibrium (25, 10)."></canvas>
     </div>
-    <aside class="cartouche sp-t" style="--d:.45s" aria-label="Title block">
+    <aside class="cartouche sp-t" style="--d:.48s" aria-label="Title block">
       <dl>
         <dt>Project</dt>
         <dd>Predator–Prey Ecosystem Simulation</dd>
@@ -1620,7 +1920,7 @@
         <dt>Year</dt>
         <dd>2026/2027 · Group 1 – AI</dd>
         <dt>Model</dt>
-        <dd class="mono">dR/dt = αR(1 − R/K) − βRW<br>dW/dt = δRW − γW</dd>
+        <dd class="mono">d<b style="color:#1B6B3C">R</b>/dt = αR(1 − R/K) − βRW<br>d<b style="color:#A62E1C">W</b>/dt = δRW − γW</dd>
       </dl>
     </aside>
   </div>
@@ -1807,6 +2107,32 @@
           </div>
           <p class="an-text" id="an-text"></p>
         </section>
+
+        <section class="panel calc-log" id="calcLogSec" aria-labelledby="h-calc" hidden>
+          <h3 class="panel-h" id="h-calc">Step-by-step calculations (.txt) <span class="coord" id="calc-meta"></span></h3>
+          <div class="panel-b">
+            <div class="calc-bar">
+              <div class="calc-files" id="calcFiles" role="tablist" aria-label="Generated calculation files"></div>
+              <div class="calc-actions">
+                <button class="btn" id="calcPickDir" type="button">Connect MV2 folder</button>
+                <button class="btn btn-play" id="calcDl" type="button">Download .txt</button>
+                <button class="btn" id="calcCopy" type="button">Copy</button>
+              </div>
+            </div>
+            <div class="calc-status" id="calcStatus" role="status"></div>
+            <div class="calc-methods" id="calcMethods" role="group" aria-label="Choose solver formula log" hidden>
+              <button class="calc-mbtn" type="button" data-m="euler" aria-pressed="false">
+                <b>Euler method</b>
+                <small>yₙ₊₁ = yₙ + h · f(yₙ)</small>
+              </button>
+              <button class="calc-mbtn" type="button" data-m="rk4" aria-pressed="true">
+                <b>Runge–Kutta 4 (RK4)</b>
+                <small>yₙ₊₁ = yₙ + (h/6)·(k₁ + 2k₂ + 2k₃ + k₄)</small>
+              </button>
+            </div>
+            <div class="calc-view" id="calcView" aria-label="Step-by-step simulation calculations"></div>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1974,9 +2300,26 @@
         return (pk[pk.length - 1] - pk[0]) / (pk.length - 1);
       }
 
+      // Single-step detailed calculation for log generation (no scratch-array aliasing).
+      function stepCalc(method, p, R, W, h) {
+        if (method === 'euler') {
+          const d = [0, 0];
+          deriv(p, R, W, d);
+          return { k1: d, R1: Math.max(0, R + h * d[0]), W1: Math.max(0, W + h * d[1]) };
+        }
+        const s1 = [0, 0], s2 = [0, 0], s3 = [0, 0], s4 = [0, 0];
+        deriv(p, R, W, s1);
+        deriv(p, R + h / 2 * s1[0], W + h / 2 * s1[1], s2);
+        deriv(p, R + h / 2 * s2[0], W + h / 2 * s2[1], s3);
+        deriv(p, R + h * s3[0], W + h * s3[1], s4);
+        const sR = s1[0] + 2 * s2[0] + 2 * s3[0] + s4[0];
+        const sW = s1[1] + 2 * s2[1] + 2 * s3[1] + s4[1];
+        return { k1: s1, k2: s2, k3: s3, k4: s4, kR: sR / 6, kW: sW / 6, R1: Math.max(0, R + h / 6 * sR), W1: Math.max(0, W + h / 6 * sW) };
+      }
+
       return {
         deriv: deriv, equilibrium: equilibrium, analysis: analysis, stepEuler: stepEuler, stepRK4: stepRK4,
-        run: run, sample: sample, measuredPeriod: measuredPeriod, EXTINCT_BELOW: EXTINCT_BELOW
+        stepCalc: stepCalc, run: run, sample: sample, measuredPeriod: measuredPeriod, EXTINCT_BELOW: EXTINCT_BELOW
       };
     })();
   </script>
@@ -2454,14 +2797,15 @@
          UI: laboratory
          ========================================================================== */
       const Lab = {
-        active: false, dirty: true, last: 0, stepRun: 0, shownExt: '',
+        active: false, dirty: true, last: 0, stepRun: 0, shownExt: '', finishedThisRun: false,
         enter(force) {
           const sig = JSON.stringify([state.p, state.method]);
           if (force || sig !== Sim.sig) {
             Sim.build(state.p, state.method);
             setLegends();
             if (typeof Arena !== 'undefined') Arena.reset(Sim.params.R0, Sim.params.W0);
-            Sim.playing = true; this.stepRun = 0;
+            Sim.playing = true; this.stepRun = 0; this.finishedThisRun = false;
+            if (typeof CalcLog !== 'undefined') CalcLog.hide();
           }
           this.active = true; this.dirty = true; this.last = performance.now();
           if (typeof Arena !== 'undefined') Arena.resizeNow();
@@ -2507,10 +2851,15 @@
         const cur = Engine.sample(Sim.driver, Sim.t);
         if (typeof Arena !== 'undefined') Arena.frame(dt, cur.R, cur.W, run);
         if (Lab.dirty) { drawCharts(); updateHud(cur); updateAnalysis(); Lab.dirty = false; }
+        if (Sim.t >= T && !Lab.finishedThisRun) {
+          Lab.finishedThisRun = true;
+          if (typeof CalcLog !== 'undefined') CalcLog.onEnd();
+        }
       }
       function labReset() {
-        Sim.t = 0; Sim.playing = false; Lab.stepRun = 0; Lab.dirty = true;
+        Sim.t = 0; Sim.playing = false; Lab.stepRun = 0; Lab.dirty = true; Lab.finishedThisRun = false;
         if (typeof Arena !== 'undefined') Arena.reset(Sim.params.R0, Sim.params.W0);
+        if (typeof CalcLog !== 'undefined') CalcLog.hide();
         syncButtons();
       }
       function bindLab() {
@@ -2534,6 +2883,324 @@
         c1.addEventListener('pointerdown', mv);
         c1.addEventListener('pointerleave', () => { hover1.x = null; Lab.dirty = true; });
       }
+
+      /* ==========================================================================
+         Calculation log (.txt generation, optional MV2 folder auto-save, viewer)
+         ========================================================================== */
+      const CalcLog = (function () {
+        const DOTS = Array(12).fill('  .').join('\n');
+        let files = [], activeIdx = -1, runCount = 0, dirHandle = null;
+        const fn = (v, d) => {
+          const dec = d === undefined ? 6 : d, s = (+v).toFixed(dec);
+          return s === '-' + (0).toFixed(dec) ? (0).toFixed(dec) : s;
+        };
+        const pad = (n, w) => String(n).padStart(w, '0');
+        const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        function makeName(entry) {
+          const d = new Date(), stamp = pad(d.getHours(), 2) + '-' + pad(d.getMinutes(), 2) + '-' + pad(d.getSeconds(), 2);
+          return 'sim-' + pad(entry.id, 3) + '_' + entry.method + '_T' + entry.params.T + '_dt' + entry.params.dt + '_' + stamp + '.txt';
+        }
+
+        function buildHeader(entry, mLabel) {
+          const p = entry.params, an = entry.an, S = mLabel === 'euler' ? entry.data.euler : entry.data.rk4;
+          const eq = an.eq, l1 = an.eig[0], l2 = an.eig[1];
+          const fmtL = l => fn(l.re, 4) + (Math.abs(l.im) < 1e-6 ? '' : (l.im < 0 ? ' - ' : ' + ') + fn(Math.abs(l.im), 4) + 'i');
+          return [
+            'PREDATOR-PREY SIMULATION — CALCULATION SUMMARY',
+            'File       : ' + entry.name,
+            'Method     : ' + (mLabel === 'compare' ? 'Compare (Euler + RK4)' : mLabel.toUpperCase()),
+            'Parameters : alpha=' + p.alpha + ', beta=' + p.beta + ', delta=' + p.delta + ', gamma=' + p.gamma + ', K=' + p.K,
+            'Initial    : R0=' + p.R0 + ', W0=' + p.W0 + ', dt=' + S.h + ', T=' + p.T + ', steps=' + S.n,
+            'Equilibrium: (R*, W*) = (' + fn(eq.R, 3) + ', ' + fn(eq.W, 3) + ') [' + an.kind + ']',
+            'Eigenvalues: lambda1 = ' + fmtL(l1) + ', lambda2 = ' + fmtL(l2),
+            '------------------------------------------------------------------------'
+          ].join('\n');
+        }
+
+        function substDeriv(p, R, W, labelR, labelW) {
+          const Rc = Math.max(0, R), Wc = Math.max(0, W), Rs = fn(Rc, 4), Ws = fn(Wc, 4);
+          const out = [0, 0]; Engine.deriv(p, Rc, Wc, out);
+          const rExpr = p.K > 0
+            ? p.alpha + '*' + Rs + '*(1 - ' + Rs + '/' + p.K + ') - ' + p.beta + '*' + Rs + '*' + Ws
+            : p.alpha + '*' + Rs + ' - ' + p.beta + '*' + Rs + '*' + Ws;
+          const wExpr = p.delta + '*' + Rs + '*' + Ws + ' - ' + p.gamma + '*' + Ws;
+          return [
+            labelR + ' = ' + rExpr + ' = ' + fn(out[0], 6),
+            labelW + ' = ' + wExpr + ' = ' + fn(out[1], 6)
+          ];
+        }
+
+        function explainStep0Text(method, p, S) {
+          const R0 = S.R[0], W0 = S.W[0], h = S.h, c = Engine.stepCalc(method, p, R0, W0, h);
+          const eqR = p.K > 0 ? 'alpha*R*(1 - R/K) - beta*R*W' : 'alpha*R - beta*R*W';
+          if (method === 'euler') {
+            return [
+              'Step 0 (Starting calculation explanation) | t = ' + fn(S.t[0], 4) + ' -> ' + fn(S.t[1], 4),
+              '  Equations: dR/dt = ' + eqR + ' | dW/dt = delta*R*W - gamma*W',
+              '  Substitute R0 = ' + fn(R0, 4) + ', W0 = ' + fn(W0, 4) + ':',
+              ...substDeriv(p, R0, W0, '    dR/dt', '    dW/dt'),
+              '  Euler update (y1 = y0 + dt*f(y0)):',
+              '    R1 = ' + fn(R0, 6) + ' + ' + h + '*(' + fn(c.k1[0], 6) + ') = ' + fn(c.R1, 6),
+              '    W1 = ' + fn(W0, 6) + ' + ' + h + '*(' + fn(c.k1[1], 6) + ') = ' + fn(c.W1, 6)
+            ].join('\n');
+          }
+          const R2 = R0 + h / 2 * c.k1[0], W2 = W0 + h / 2 * c.k1[1];
+          const R3 = R0 + h / 2 * c.k2[0], W3 = W0 + h / 2 * c.k2[1];
+          const R4 = R0 + h * c.k3[0], W4 = W0 + h * c.k3[1];
+          return [
+            'Step 0 (Starting calculation explanation) | t = ' + fn(S.t[0], 4) + ' -> ' + fn(S.t[1], 4),
+            '  Equations: fR(R, W) = ' + eqR + ' | fW(R, W) = delta*R*W - gamma*W',
+            '  1) k1 = f(' + fn(R0, 4) + ', ' + fn(W0, 4) + '):', ...substDeriv(p, R0, W0, '    k1_R', '    k1_W'),
+            '  2) k2 = f(' + fn(R2, 4) + ', ' + fn(W2, 4) + '):', ...substDeriv(p, R2, W2, '    k2_R', '    k2_W'),
+            '  3) k3 = f(' + fn(R3, 4) + ', ' + fn(W3, 4) + '):', ...substDeriv(p, R3, W3, '    k3_R', '    k3_W'),
+            '  4) k4 = f(' + fn(R4, 4) + ', ' + fn(W4, 4) + '):', ...substDeriv(p, R4, W4, '    k4_R', '    k4_W'),
+            '  RK4 update:',
+            '    R1 = ' + fn(R0, 6) + ' + (' + h + '/6)*(' + fn(c.k1[0], 6) + ' + 2*' + fn(c.k2[0], 6) + ' + 2*' + fn(c.k3[0], 6) + ' + ' + fn(c.k4[0], 6) + ') = ' + fn(c.R1, 6),
+            '    W1 = ' + fn(W0, 6) + ' + (' + h + '/6)*(' + fn(c.k1[1], 6) + ' + 2*' + fn(c.k2[1], 6) + ' + 2*' + fn(c.k3[1], 6) + ' + ' + fn(c.k4[1], 6) + ') = ' + fn(c.W1, 6)
+          ].join('\n');
+        }
+
+        function formatStepText(method, p, S, i) {
+          if (i === 0) return explainStep0Text(method, p, S);
+          const c = Engine.stepCalc(method, p, S.R[i], S.W[i], S.h);
+          if (method === 'euler') {
+            return 'Step ' + i + ' | t = ' + fn(S.t[i], 4) + ' -> ' + fn(S.t[i + 1], 4) + ' | R = ' + fn(S.R[i], 6) + ', W = ' + fn(S.W[i], 6) + '\n' +
+              '  dR/dt = ' + fn(c.k1[0], 6) + ', dW/dt = ' + fn(c.k1[1], 6) + '\n' +
+              '  next  : R = ' + fn(c.R1, 6) + ', W = ' + fn(c.W1, 6);
+          }
+          return 'Step ' + i + ' | t = ' + fn(S.t[i], 4) + ' -> ' + fn(S.t[i + 1], 4) + ' | R = ' + fn(S.R[i], 6) + ', W = ' + fn(S.W[i], 6) + '\n' +
+            '  k1=(' + fn(c.k1[0], 6) + ', ' + fn(c.k1[1], 6) + ')  k2=(' + fn(c.k2[0], 6) + ', ' + fn(c.k2[1], 6) + ')\n' +
+            '  k3=(' + fn(c.k3[0], 6) + ', ' + fn(c.k3[1], 6) + ')  k4=(' + fn(c.k4[0], 6) + ', ' + fn(c.k4[1], 6) + ')\n' +
+            '  next  : R = ' + fn(c.R1, 6) + ', W = ' + fn(c.W1, 6);
+        }
+
+        function indicesFor(n) {
+          if (n <= 7) return Array.from({ length: n }, (_, i) => i);
+          return [0, 1, 2, 3, 4, -1, n - 2, n - 1];
+        }
+
+        function buildMethodSection(method, p, S) {
+          return indicesFor(S.n).map(idx => idx === -1 ? DOTS : formatStepText(method, p, S, idx)).join('\n');
+        }
+
+        // Plain .txt output: first 5 iterations, 12 vertical dots, last 2 iterations.
+        function buildTxt(entry) {
+          const p = entry.params, parts = [buildHeader(entry, entry.method)];
+          if (entry.method === 'compare') {
+            parts.push('\n=== EULER METHOD ===\n' + buildMethodSection('euler', p, entry.data.euler));
+            parts.push('FINAL (Euler) at t = ' + fn(entry.data.euler.t[entry.data.euler.n], 4) + ': R = ' + fn(entry.data.euler.R[entry.data.euler.n], 6) + ', W = ' + fn(entry.data.euler.W[entry.data.euler.n], 6));
+            parts.push('\n=== RUNGE-KUTTA 4 (RK4) ===\n' + buildMethodSection('rk4', p, entry.data.rk4));
+            parts.push('FINAL (RK4) at t = ' + fn(entry.data.rk4.t[entry.data.rk4.n], 4) + ': R = ' + fn(entry.data.rk4.R[entry.data.rk4.n], 6) + ', W = ' + fn(entry.data.rk4.W[entry.data.rk4.n], 6));
+          } else {
+            const S = entry.method === 'euler' ? entry.data.euler : entry.data.rk4;
+            parts.push(buildMethodSection(entry.method, p, S));
+            parts.push('------------------------------------------------------------------------');
+            parts.push('FINAL at t = ' + fn(S.t[S.n], 4) + ': R = ' + fn(S.R[S.n], 6) + ', W = ' + fn(S.W[S.n], 6));
+          }
+          return parts.join('\n') + '\n';
+        }
+
+        // Visual HTML card renderer for high visibility and simplicity.
+        function renderStepCard(method, p, S, i) {
+          const c = Engine.stepCalc(method, p, S.R[i], S.W[i], S.h);
+          const timeStr = 't = ' + fn(S.t[i], 4) + ' → ' + fn(S.t[i + 1], 4);
+          if (i === 0) {
+            const eqR = p.K > 0 ? 'α·R·(1 − R/K) − β·R·W' : 'α·R − β·R·W';
+            const R0 = S.R[0], W0 = S.W[0], h = S.h;
+            let body = '<div class="calc-eqbox"><div>dR/dt = f<sub>R</sub>(R, W) = <b>' + eqR + '</b></div>' +
+              '<div>dW/dt = f<sub>W</sub>(R, W) = <b>δ·R·W − γ·W</b></div></div>';
+            if (method === 'euler') {
+              const d = substDeriv(p, R0, W0, 'dR/dt', 'dW/dt');
+              body += '<div class="calc-line">Substitute <span class="calc-r">R₀ = ' + fn(R0, 4) + '</span>, <span class="calc-w">W₀ = ' + fn(W0, 4) + '</span>:\n  ' + esc(d[0]) + '\n  ' + esc(d[1]) + '</div>' +
+                '<div class="calc-res">Euler update (y₁ = y₀ + Δt·f):<br>' +
+                '<span class="calc-r">R₁ = ' + fn(R0, 6) + ' + ' + h + '·(' + fn(c.k1[0], 6) + ') = ' + fn(c.R1, 6) + '</span><br>' +
+                '<span class="calc-w">W₁ = ' + fn(W0, 6) + ' + ' + h + '·(' + fn(c.k1[1], 6) + ') = ' + fn(c.W1, 6) + '</span></div>';
+            } else {
+              const R2 = R0 + h / 2 * c.k1[0], W2 = W0 + h / 2 * c.k1[1];
+              const R3 = R0 + h / 2 * c.k2[0], W3 = W0 + h / 2 * c.k2[1];
+              const R4 = R0 + h * c.k3[0], W4 = W0 + h * c.k3[1];
+              const s1 = substDeriv(p, R0, W0, 'k₁R', 'k₁W'), s2 = substDeriv(p, R2, W2, 'k₂R', 'k₂W');
+              const s3 = substDeriv(p, R3, W3, 'k₃R', 'k₃W'), s4 = substDeriv(p, R4, W4, 'k₄R', 'k₄W');
+              body += '<div class="calc-line"><b>1) k₁</b> at (' + fn(R0, 4) + ', ' + fn(W0, 4) + '):\n  ' + esc(s1[0]) + '\n  ' + esc(s1[1]) + '\n' +
+                '<b>2) k₂</b> at (' + fn(R2, 4) + ', ' + fn(W2, 4) + '):\n  ' + esc(s2[0]) + '\n  ' + esc(s2[1]) + '\n' +
+                '<b>3) k₃</b> at (' + fn(R3, 4) + ', ' + fn(W3, 4) + '):\n  ' + esc(s3[0]) + '\n  ' + esc(s3[1]) + '\n' +
+                '<b>4) k₄</b> at (' + fn(R4, 4) + ', ' + fn(W4, 4) + '):\n  ' + esc(s4[0]) + '\n  ' + esc(s4[1]) + '</div>' +
+                '<div class="calc-res">RK4 update (y₁ = y₀ + (Δt/6)·(k₁ + 2k₂ + 2k₃ + k₄)):<br>' +
+                '<span class="calc-r">R₁ = ' + fn(R0, 6) + ' + (' + h + '/6)·(' + fn(c.k1[0], 6) + ' + 2·' + fn(c.k2[0], 6) + ' + 2·' + fn(c.k3[0], 6) + ' + ' + fn(c.k4[0], 6) + ') = ' + fn(c.R1, 6) + '</span><br>' +
+                '<span class="calc-w">W₁ = ' + fn(W0, 6) + ' + (' + h + '/6)·(' + fn(c.k1[1], 6) + ' + 2·' + fn(c.k2[1], 6) + ' + 2·' + fn(c.k3[1], 6) + ' + ' + fn(c.k4[1], 6) + ') = ' + fn(c.W1, 6) + '</span></div>';
+            }
+            return '<div class="calc-step step0"><div class="calc-sh"><span><span class="calc-tag">START EXPLANATION</span>Step 0</span><span>' + timeStr + '</span></div>' + body + '</div>';
+          }
+          let inner = '<div class="calc-line">Start: <span class="calc-r">R = ' + fn(S.R[i], 6) + '</span>, <span class="calc-w">W = ' + fn(S.W[i], 6) + '</span></div>';
+          if (method === 'euler') {
+            inner += '<div class="calc-line">dR/dt = ' + fn(c.k1[0], 6) + ',  dW/dt = ' + fn(c.k1[1], 6) + '</div>';
+          } else {
+            inner += '<div class="calc-line">k₁ = (' + fn(c.k1[0], 6) + ', ' + fn(c.k1[1], 6) + ')   k₂ = (' + fn(c.k2[0], 6) + ', ' + fn(c.k2[1], 6) + ')\n' +
+              'k₃ = (' + fn(c.k3[0], 6) + ', ' + fn(c.k3[1], 6) + ')   k₄ = (' + fn(c.k4[0], 6) + ', ' + fn(c.k4[1], 6) + ')</div>';
+          }
+          inner += '<div class="calc-res">Next → <span class="calc-r">R = ' + fn(c.R1, 6) + '</span>, <span class="calc-w">W = ' + fn(c.W1, 6) + '</span></div>';
+          return '<div class="calc-step"><div class="calc-sh"><span>Step ' + i + '</span><span>' + timeStr + '</span></div>' + inner + '</div>';
+        }
+
+        function renderCards(entry, method) {
+          const p = entry.params, S = method === 'euler' ? entry.data.euler : entry.data.rk4, eq = entry.an.eq;
+          const sum = '<div class="calc-sum">' +
+            '<span><b>Method:</b> ' + (method === 'euler' ? 'Euler' : 'Runge–Kutta 4 (RK4)') + '</span>' +
+            '<span><b>α=</b>' + p.alpha + ' <b>β=</b>' + p.beta + ' <b>δ=</b>' + p.delta + ' <b>γ=</b>' + p.gamma + ' <b>K=</b>' + p.K + '</span>' +
+            '<span><b>Δt=</b>' + S.h + ' <b>T=</b>' + p.T + ' <b>Steps=</b>' + S.n + '</span>' +
+            '<span><b>E=</b>(' + fn(eq.R, 1) + ', ' + fn(eq.W, 1) + ')</span></div>';
+          const dotsHTML = '<div class="calc-dots" aria-label="Skipped intermediate steps">' + Array(12).fill('<span>•</span>').join('') + '</div>';
+          const cards = indicesFor(S.n).map(idx => idx === -1 ? dotsHTML : renderStepCard(method, p, S, idx)).join('');
+          const fin = '<div class="calc-step final"><div class="calc-sh"><span>FINAL STATE</span><span>t = ' + fn(S.t[S.n], 4) + '</span></div>' +
+            '<span class="calc-r">R(T) = ' + fn(S.R[S.n], 6) + '</span> &nbsp;·&nbsp; <span class="calc-w">W(T) = ' + fn(S.W[S.n], 6) + '</span></div>';
+          return sum + cards + fin;
+        }
+
+        async function saveToFolder(entry) {
+          if (!dirHandle) return false;
+          try {
+            const fh = await dirHandle.getFileHandle(entry.name, { create: true });
+            const wr = await fh.createWritable();
+            await wr.write(entry.text);
+            await wr.close();
+            entry.savedTo = 'Saved to folder: ' + dirHandle.name + '/' + entry.name;
+            return true;
+          } catch (err) {
+            entry.savedTo = 'Folder write failed (' + err.message + ') — use Download .txt.';
+            return false;
+          }
+        }
+
+        function updateStatus(entry) {
+          const st = $('#calcStatus');
+          if (!entry) { st.textContent = ''; return; }
+          if (entry.external) { st.textContent = 'Viewing file from connected folder: ' + entry.name; return; }
+          if (entry.savedTo) { st.textContent = entry.savedTo; return; }
+          if (window.location.protocol === 'file:') {
+            st.textContent = 'Generated ' + entry.name + ' in project viewer. (Browsers block direct folder auto-save from file:// — use "Download .txt", or open via localhost and click "Connect MV2 folder".)';
+          } else if ('showDirectoryPicker' in window) {
+            st.textContent = 'Generated ' + entry.name + '. Click "Connect MV2 folder" once to auto-save each run as a .txt file in MV2, or click "Download .txt".';
+          } else {
+            st.textContent = 'Generated ' + entry.name + '. Click "Download .txt" to save.';
+          }
+        }
+
+        function render() {
+          const sec = $('#calcLogSec');
+          if (activeIdx < 0 || !files[activeIdx]) { sec.hidden = true; return; }
+          const entry = files[activeIdx];
+          sec.hidden = false;
+          const filesEl = $('#calcFiles');
+          filesEl.innerHTML = '';
+          files.forEach((fItem, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'calc-file';
+            b.setAttribute('role', 'tab');
+            b.setAttribute('aria-selected', String(idx === activeIdx));
+            b.textContent = fItem.name;
+            b.onclick = () => { activeIdx = idx; render(); };
+            filesEl.appendChild(b);
+          });
+          updateStatus(entry);
+
+          const mBox = $('#calcMethods'), viewEl = $('#calcView');
+          if (entry.external) {
+            mBox.hidden = true;
+            viewEl.innerHTML = '<pre class="calc-pre" tabindex="0">' + esc(entry.text) + '</pre>';
+            $('#calc-meta').textContent = entry.name + ' (from folder)';
+            return;
+          }
+          const isCmp = entry.method === 'compare';
+          mBox.hidden = !isCmp;
+          const showM = isCmp ? (entry.viewM || 'rk4') : entry.method;
+          if (isCmp) {
+            $$('.calc-mbtn', mBox).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === showM)));
+          }
+          viewEl.innerHTML = renderCards(entry, showM);
+          $('#calc-meta').textContent = entry.name + ' · first 5 + last 2 of ' + entry.steps + ' steps';
+        }
+
+        async function onEnd() {
+          runCount++;
+          const S = Sim.method === 'euler' ? Sim.data.euler : Sim.data.rk4;
+          const entry = {
+            id: runCount,
+            method: Sim.method,
+            viewM: Sim.method === 'compare' ? 'rk4' : Sim.method,
+            params: Object.assign({}, Sim.params),
+            data: { euler: Sim.data.euler, rk4: Sim.data.rk4 },
+            an: Sim.an,
+            steps: S.n,
+            savedTo: ''
+          };
+          entry.name = makeName(entry);
+          entry.text = buildTxt(entry);
+          files.push(entry);
+          activeIdx = files.length - 1;
+          if (dirHandle) await saveToFolder(entry);
+          render();
+        }
+
+        function downloadActive() {
+          const entry = files[activeIdx]; if (!entry) return;
+          const blob = new Blob([entry.text], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = entry.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function connectFolder() {
+          if (!('showDirectoryPicker' in window)) {
+            $('#calcStatus').textContent = 'Direct folder access is unavailable here (open via http://localhost in Chrome/Edge, or use Download .txt).';
+            return;
+          }
+          try {
+            dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            $('#calcPickDir').textContent = 'Folder: ' + dirHandle.name;
+            const cur = files[activeIdx];
+            if (cur && !cur.external) await saveToFolder(cur);
+            for await (const [name, handle] of dirHandle.entries()) {
+              if (handle.kind === 'file' && /^sim-.*\.txt$/i.test(name) && !files.some(x => x.name === name)) {
+                const file = await handle.getFile();
+                files.unshift({ name: name, text: await file.text(), external: true });
+                activeIdx++;
+              }
+            }
+            render();
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              $('#calcStatus').textContent = 'Could not access folder: ' + err.message;
+            }
+          }
+        }
+
+        function init() {
+          const sec = $('#calcLogSec'); if (!sec) return;
+          if (window.location.protocol === 'file:' || !('showDirectoryPicker' in window)) {
+            $('#calcPickDir').title = 'Requires http://localhost in Chrome/Edge; use Download .txt when running from file://';
+          }
+          $$('#calcMethods .calc-mbtn').forEach(b => b.onclick = () => {
+            const entry = files[activeIdx]; if (!entry || entry.method !== 'compare') return;
+            entry.viewM = b.dataset.m;
+            render();
+          });
+          $('#calcPickDir').onclick = connectFolder;
+          $('#calcDl').onclick = downloadActive;
+          $('#calcCopy').onclick = async () => {
+            const entry = files[activeIdx]; if (!entry || !navigator.clipboard) return;
+            try {
+              await navigator.clipboard.writeText(entry.text);
+              const b = $('#calcCopy'); b.textContent = 'Copied';
+              setTimeout(() => { b.textContent = 'Copy'; }, 1400);
+            } catch (_) { }
+          };
+        }
+
+        return { init: init, onEnd: onEnd, hide: () => { const s = $('#calcLogSec'); if (s) s.hidden = true; } };
+      })();
 
       /* ==========================================================================
          Renderer: the 2D ecosystem (survey plot with steering agents)
@@ -2947,15 +3614,17 @@
         return { init: init, reset: reset, frame: frame, resize: resize, resizeNow: resizeNow };
       })();
       /* ==========================================================================
-         Splash: grid draws in, text appears, a pen plots closed orbits once
+         Splash: drafting grid, vector field, pen-plotted orbits, and live tracers
          ========================================================================== */
       const Splash = (function () {
-        let el, gcv, pcv, raf = 0, done = false, gridP = 0, penP = -1, orbits = [];
+        let el, gcv, pcv, raf = 0, done = false, gridP = 0, penP = -1, fieldP = 0, tSec = 0;
+        let orbits = [], field = [], hover = null;
         const CELL = 24;
+        const ORBIT_COLS = ['#2E9E5B', '#2563A8', '#D6452F', '#2E9E5B'];
 
         // One closed orbit per start value, integrated with RK4 and cut after one full turn.
         function computeOrbits() {
-          orbits = [38, 52, 68, 86].map(r0 => {
+          orbits = [38, 52, 68, 86].map((r0, idx) => {
             const S = Engine.run('rk4', Object.assign({}, base, { R0: r0, W0: 10, dt: 0.02, T: 16 }));
             const pts = []; let acc = 0, prev = 0;
             for (let i = 0; i <= S.n; i++) {
@@ -2965,8 +3634,18 @@
               if (acc >= 2 * Math.PI) break;
             }
             pts.push(S.R[0], S.W[0]);                 // close the loop exactly
-            return pts;
+            return { pts: pts, cnt: pts.length / 2 - 1, speed: 0.14 - idx * 0.015, phase: idx * 0.22 };
           });
+          // Phase-plane direction field (normalized slopes around the equilibrium)
+          field = [];
+          const out = [0, 0];
+          for (let r = 10; r <= 90; r += 13) {
+            for (let w = 5; w <= 35; w += 7.5) {
+              Engine.deriv(base, r, w, out);
+              const mag = Math.hypot(out[0], out[1] * 2.5);
+              if (mag > 1e-4) field.push({ r: r, w: w, dr: out[0] / mag, dw: out[1] / mag });
+            }
+          }
         }
         function drawGrid(p) {
           const { ctx, w, h } = prep(gcv);
@@ -2982,42 +3661,144 @@
             ctx.strokeStyle = j % 5 === 0 ? '#9FC0AB' : '#B7D1BF';
             ctx.beginPath(); ctx.moveTo(0, j * CELL + .5); ctx.lineTo(w * loc, j * CELL + .5); ctx.stroke();
           }
+          if (p > 0.35) {
+            ctx.save(); ctx.globalAlpha = clamp((p - 0.35) / 0.5, 0, 1) * 0.55;
+            ctx.strokeStyle = '#6D947B'; ctx.beginPath();
+            for (let i = 5; i <= nx; i += 5) for (let j = 5; j <= ny; j += 5) {
+              const x = i * CELL + .5, y = j * CELL + .5;
+              ctx.moveTo(x - 3, y); ctx.lineTo(x + 3, y); ctx.moveTo(x, y - 3); ctx.lineTo(x, y + 3);
+            }
+            ctx.stroke(); ctx.restore();
+          }
         }
-        function renderPlot(prog) {
+        function renderPlot(prog, tNow, fProg) {
           const { ctx, w, h } = prep(pcv);
           if (prog < 0) return;
           const fr = plotFrame(ctx, w, h, 100, 40, 'W (wolves)', 'R (rabbits)', null);
           ctx.font = MONO; ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText('Phase portrait (R, W)', w - fr.m.r, 14);
-          ctx.lineWidth = 1.8; ctx.strokeStyle = C.acc; ctx.lineJoin = 'round'; ctx.setLineDash([]);
-          const n = orbits.length; let pen = null;
+
+          // Faint nullclines + directional vector field
+          if (fProg > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.4 * fProg; ctx.strokeStyle = '#8FAACB'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+            const ex = Math.round(fr.X(25)) + .5, ey = Math.round(fr.Y(10)) + .5;
+            ctx.beginPath(); ctx.moveTo(ex, fr.m.t); ctx.lineTo(ex, fr.m.t + fr.ph); ctx.moveTo(fr.m.l, ey); ctx.lineTo(fr.m.l + fr.pw, ey); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 0.28 * fProg; ctx.strokeStyle = C.blue; ctx.fillStyle = C.blue; ctx.lineWidth = 1.2;
+            const len = 13;
+            for (let i = 0; i < field.length; i++) {
+              const pt = field[i], px = fr.X(pt.r), py = fr.Y(pt.w);
+              const vx = pt.dr, vy = -pt.dw * 2.2, vn = Math.hypot(vx, vy) || 1;
+              const dx = vx / vn * len, dy = vy / vn * len;
+              ctx.beginPath(); ctx.moveTo(px - dx * 0.4, py - dy * 0.4); ctx.lineTo(px + dx * 0.6, py + dy * 0.6); ctx.stroke();
+              const ang = Math.atan2(dy, dx);
+              ctx.beginPath(); ctx.moveTo(px + dx * 0.6, py + dy * 0.6);
+              ctx.lineTo(px + dx * 0.6 - 5 * Math.cos(ang - 0.5), py + dy * 0.6 - 5 * Math.sin(ang - 0.5));
+              ctx.lineTo(px + dx * 0.6 - 5 * Math.cos(ang + 0.5), py + dy * 0.6 - 5 * Math.sin(ang + 0.5));
+              ctx.closePath(); ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Pen-plotted closed orbits + continuous live tracers once each loop closes
+          ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.setLineDash([]);
+          const n = orbits.length; let pen = null, liveSample = null;
           for (let k = 0; k < n; k++) {
             const local = clamp(prog * n - k, 0, 1); if (local <= 0) break;
-            const pts = orbits[k], cnt = Math.max(1, Math.floor(local * (pts.length / 2 - 1)));
+            const orb = orbits[k], pts = orb.pts, cnt = Math.max(1, Math.floor(local * orb.cnt));
+            ctx.strokeStyle = C.acc;
             ctx.beginPath(); ctx.moveTo(fr.X(pts[0]), fr.Y(pts[1]));
             for (let i = 1; i <= cnt; i++) ctx.lineTo(fr.X(pts[2 * i]), fr.Y(pts[2 * i + 1]));
             ctx.stroke();
-            if (local < 1) pen = [fr.X(pts[2 * cnt]), fr.Y(pts[2 * cnt + 1])];
+            if (local < 1) {
+              pen = [fr.X(pts[2 * cnt]), fr.Y(pts[2 * cnt + 1])];
+              if (k === n - 1) liveSample = { R: pts[2 * cnt], W: pts[2 * cnt + 1] };
+            } else {
+              // Continuous comet trail + glowing state dot
+              const u = REDUCED ? 0.12 * k : ((tNow * orb.speed + orb.phase) % 1);
+              const head = Math.floor(u * orb.cnt);
+              const col = ORBIT_COLS[k % ORBIT_COLS.length];
+              if (!REDUCED) {
+                const tail = 22;
+                ctx.save(); ctx.lineCap = 'round';
+                for (let s = tail; s >= 1; s--) {
+                  const i0 = (((head - s) % orb.cnt) + orb.cnt) % orb.cnt, i1 = (i0 + 1) % orb.cnt;
+                  ctx.globalAlpha = (1 - s / tail) * 0.72;
+                  ctx.strokeStyle = col; ctx.lineWidth = 1.5 + (1 - s / tail) * 2.4;
+                  ctx.beginPath(); ctx.moveTo(fr.X(pts[2 * i0]), fr.Y(pts[2 * i0 + 1])); ctx.lineTo(fr.X(pts[2 * i1]), fr.Y(pts[2 * i1 + 1])); ctx.stroke();
+                }
+                ctx.restore();
+              }
+              const hr = pts[2 * head], hw = pts[2 * head + 1];
+              dot(ctx, fr.X(hr), fr.Y(hw), 4.2, col);
+              if (k === n - 1) liveSample = { R: hr, W: hw };
+            }
           }
-          diamond(ctx, fr.X(25), fr.Y(10), 6);
-          ctx.textAlign = 'left'; ctx.fillStyle = C.ink; ctx.fillText('(25, 10)', fr.X(25) + 10, fr.Y(10) + 22);
+
+          // Equilibrium diamond with gentle breathing ring
+          const eqX = fr.X(25), eqY = fr.Y(10);
+          if (!REDUCED) {
+            const pulse = (tNow * 0.55) % 1;
+            ctx.save(); ctx.globalAlpha = (1 - pulse) * 0.5;
+            ctx.strokeStyle = C.amber; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(eqX, eqY, 7 + easeOut(pulse) * 18, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          diamond(ctx, eqX, eqY, 6);
+          ctx.font = MONO; ctx.textAlign = 'left'; ctx.fillStyle = C.ink; ctx.fillText('(25, 10)', eqX + 10, eqY + 20);
+
+          // Interactive cursor crosshair + local ODE slope vector
+          let probe = null;
+          if (hover && hover.x >= fr.m.l && hover.x <= fr.m.l + fr.pw && hover.y >= fr.m.t && hover.y <= fr.m.t + fr.ph) {
+            const r = clamp((hover.x - fr.m.l) / fr.pw * fr.xt.top, 0, 100);
+            const wv = clamp((fr.m.t + fr.ph - hover.y) / fr.ph * fr.yt.top, 0, 40);
+            const dv = [0, 0]; Engine.deriv(base, r, wv, dv);
+            const vx = dv[0], vy = -dv[1] * 2.2, vn = Math.hypot(vx, vy) || 1;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(23,33,43,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(hover.x, fr.m.t); ctx.lineTo(hover.x, fr.m.t + fr.ph); ctx.moveTo(fr.m.l, hover.y); ctx.lineTo(fr.m.l + fr.pw, hover.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = C.pred; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(hover.x, hover.y); ctx.lineTo(hover.x + vx / vn * 26, hover.y + vy / vn * 26); ctx.stroke();
+            dot(ctx, hover.x, hover.y, 4.5, C.amber);
+            ctx.restore();
+            probe = { R: r, W: wv, label: 'CURSOR' };
+          }
+
+          // Top-right live telemetry badge
+          const read = probe || (liveSample ? { R: liveSample.R, W: liveSample.W, label: 'LIVE' } : null);
+          if (read && w >= 320) {
+            const txt = read.label + '  R=' + read.R.toFixed(1) + '  W=' + read.W.toFixed(1);
+            ctx.save(); ctx.font = '700 12px "JetBrains Mono", ui-monospace, Consolas, monospace';
+            const bw = ctx.measureText(txt).width + 26, bh = 24, bx = w - fr.m.r - bw - 4, by = fr.m.t + 6;
+            ctx.fillStyle = 'rgba(255,244,214,.92)'; ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(bx + .5, by + .5, bw - 1, bh - 1);
+            ctx.fillStyle = probe ? C.amber : C.prey;
+            ctx.beginPath(); ctx.arc(bx + 10, by + bh / 2, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 18, by + 16);
+            ctx.restore();
+          }
+
           if (pen) {
             ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pen[0], pen[1]); ctx.lineTo(pen[0] + 14, pen[1] - 22); ctx.stroke();
-            dot(ctx, pen[0], pen[1], 3.5, C.amber);
+            dot(ctx, pen[0], pen[1], 3.8, C.amber);
           }
         }
-        function redraw() { drawGrid(gridP); renderPlot(penP); }
+        function redraw() { drawGrid(gridP); renderPlot(penP, tSec, fieldP); }
         function start() {
-          if (REDUCED) { gridP = 1; penP = 1; el.classList.add('go'); redraw(); return; }
-          const t0 = performance.now(); let gridDone = false;
+          if (REDUCED) { gridP = 1; penP = 1; fieldP = 1; el.classList.add('go'); redraw(); return; }
+          const t0 = performance.now(); let gridDone = false, uiShown = false;
           const loop = now => {
+            if (done) return;
             const e = now - t0;
-            if (e < 1100) { gridP = easeOut(e / 1100); drawGrid(gridP); }
-            else {
-              if (!gridDone) { gridP = 1; drawGrid(1); gridDone = true; el.classList.add('go'); }
-              penP = e < 1600 ? 0 : clamp((e - 1600) / 7200, 0, 1);
-              renderPlot(penP);
-            }
-            if (!(gridDone && penP >= 1)) raf = requestAnimationFrame(loop);
+            tSec = e / 1000;
+            if (!uiShown && e >= 100) { uiShown = true; el.classList.add('go'); }
+            if (e < 850) { gridP = easeOut(e / 850); drawGrid(gridP); }
+            else if (!gridDone) { gridP = 1; drawGrid(1); gridDone = true; }
+            fieldP = e < 200 ? 0 : easeOut(clamp((e - 200) / 800, 0, 1));
+            penP = e < 350 ? 0 : clamp((e - 350) / 3200, 0, 1);
+            renderPlot(penP, tSec, fieldP);
+            raf = requestAnimationFrame(loop);
           };
           raf = requestAnimationFrame(loop);
         }
@@ -3038,6 +3819,8 @@
           document.body.classList.add('splash-on');
           $$('header.topbar,main,footer.sheet-foot').forEach(n => { n.inert = true; });
           computeOrbits();
+          pcv.addEventListener('pointermove', e => { const r = pcv.getBoundingClientRect(); hover = { x: e.clientX - r.left, y: e.clientY - r.top }; if (REDUCED) redraw(); });
+          pcv.addEventListener('pointerleave', () => { hover = null; if (REDUCED) redraw(); });
           $('#spOk').addEventListener('click', dismiss);
           window.addEventListener('resize', onResize);
           $('#spOk').focus();
@@ -3063,10 +3846,10 @@
         const STAGES = [
           {
             id: 'st1', nav: 'Intuition', title: 'Ecological intuition', tint: ['#FFF4D6', '#D9C58C'], canvas: true,
-            alt: 'Rabbit and wolf populations rising and falling in turn over one cycle.',
+            alt: 'Rabbit and wolf populations rising and falling in turn over two cycles separated by a vertical line, then repeating over and over.',
             text: '<p>Rabbits multiply when wolves are few. More rabbits feed more wolves. More wolves catch more rabbits. Rabbits fall, wolves go hungry, and the cycle starts again.</p>',
             extra: '<ol class="cycle"><li data-ph="0"><b>1</b>Rabbits rise: few wolves.</li><li data-ph="1"><b>2</b>Wolves rise: plenty of food.</li><li data-ph="2"><b>3</b>Rabbits fall: many catches.</li><li data-ph="3"><b>4</b>Wolves fall: little food.</li></ol>',
-            cap: 'One predator–prey cycle. Scroll to advance time.'
+            cap: 'Two predator–prey cycles separated by a vertical line, repeating over and over. Scroll to advance time.'
           },
           {
             id: 'st2', nav: 'Equations', title: 'The equations', tint: ['#FFF0C9', '#D5BE80'], canvas: false,
@@ -3123,19 +3906,58 @@
 
         /* ---- Stage drawings. Each receives scroll progress p in [0, 1]. ---- */
 
-        // 1. One cycle: both curves are drawn up to time p·T, and the current phase is highlighted.
+        // 1. Two cycles separated by a vertical line, then a dashed continuation and "over and over".
         function drawCycle(ctx, w, h, p) {
-          const S = data.cycle, tt = p * S.T * 0.985;
-          const fr = plotFrame(ctx, w, h, S.T, S.max * 1.1, 'individuals', 't (time units)');
+          const S = data.cycle, per = S.peaks.length >= 2 ? (S.peaks[1] - S.peaks[0]) : 8.963;
+          const cycT = per * 2, tt = clamp(p / 0.85, 0, 1) * cycT;
+          const endP = easeOut(clamp((p - 0.85) / 0.12, 0, 1));
+          const fr = plotFrame(ctx, w, h, 20, S.max * 1.1, 'individuals', 't (time units)');
+          // Vertical divider line separating cycle 2 from cycle 1
+          ctx.save();
+          ctx.font = '600 12px "JetBrains Mono", ui-monospace, Consolas, monospace';
+          ctx.textAlign = 'center';
+          for (let i = 0; i < 2; i++) {
+            const tStart = i * per, tMid = tStart + per * 0.5;
+            if (tt > tStart + 0.2) {
+              ctx.fillStyle = '#4A6482';
+              ctx.fillText(fr.pw > 280 ? 'cycle ' + (i + 1) : 'C' + (i + 1), fr.X(tMid), fr.m.t + fr.ph - 7);
+            }
+          }
+          if (tt >= per) {
+            const xs = Math.round(fr.X(per)) + .5;
+            ctx.strokeStyle = C.blue; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(xs, fr.m.t); ctx.lineTo(xs, fr.m.t + fr.ph); ctx.stroke();
+          }
+          ctx.restore();
           ctx.lineWidth = 2.6;
           ctx.strokeStyle = C.prey; trace(ctx, S, 0, tt, t => fr.X(t), (t, R) => fr.Y(R));
           ctx.strokeStyle = C.pred; trace(ctx, S, 0, tt, t => fr.X(t), (t, R, W) => fr.Y(W));
+          if (endP > 0) {
+            const tEnd = cycT + (S.T - cycT) * endP;
+            ctx.save(); ctx.globalAlpha = 0.65 * endP; ctx.setLineDash([4, 4]); ctx.lineWidth = 2.2;
+            ctx.strokeStyle = C.prey; trace(ctx, S, cycT, tEnd, t => fr.X(t), (t, R) => fr.Y(R));
+            ctx.strokeStyle = C.pred; trace(ctx, S, cycT, tEnd, t => fr.X(t), (t, R, W) => fr.Y(W));
+            ctx.restore();
+          }
           const q = Engine.sample(S, tt), x = Math.round(fr.X(tt)) + .5;
           ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, fr.m.t); ctx.lineTo(x, fr.m.t + fr.ph); ctx.stroke(); ctx.setLineDash([]);
           dot(ctx, fr.X(tt), fr.Y(q.R), 5, C.prey); dot(ctx, fr.X(tt), fr.Y(q.W), 5, C.pred);
           ctx.font = MONO; ctx.textAlign = 'left';
           ctx.fillStyle = '#14683A'; ctx.fillText('R rabbits', fr.m.l + 10, fr.m.t + 16);
           ctx.fillStyle = '#9A2B1A'; ctx.fillText('W wolves', fr.m.l + 100, fr.m.t + 16);
+          if (endP > 0) {
+            const msg = '… over and over →';
+            ctx.save(); ctx.globalAlpha = endP;
+            ctx.font = '700 13px "JetBrains Mono", ui-monospace, Consolas, monospace';
+            const bw = ctx.measureText(msg).width + 20, bh = 28;
+            const bx = w - fr.m.r - 8 - bw, by = fr.m.t + (w < 440 ? 28 : 8);
+            ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(0.92 + 0.08 * endP, 0.92 + 0.08 * endP);
+            ctx.fillStyle = C.amber; ctx.fillRect(-bw / 2 + 3, -bh / 2 + 3, bw, bh);
+            ctx.fillStyle = C.cream; ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+            ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+            ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.fillText(msg, 0, 4);
+            ctx.restore();
+          }
           const ph = q.R < EQ.R ? (q.W < EQ.W ? 0 : 3) : (q.W < EQ.W ? 1 : 2);
           cycleItems.forEach((li, i) => li.classList.toggle('on', i === ph));
         }
@@ -3429,7 +4251,7 @@
           // Data for the drawings (all from the same engine)
           const o = [{ R0: 30, W0: 10, T: 10 }, { R0: 40, W0: 9, T: 15 }, { R0: 25, W0: 18, T: 16 }].map(c => Engine.run('rk4', P(c)));
           data = {
-            cycle: Engine.run('rk4', P({ R0: 20, W0: 8, T: 9 })),
+            cycle: Engine.run('rk4', P({ R0: 20, W0: 8, T: 19.5 })),
             exact: Engine.run('rk4', P({ R0: 40, W0: 9, dt: 0.01, T: 6.2 })),
             ladder: Engine.run('rk4', P({ R0: 40, W0: 9, dt: 0.5, T: 9 })),
             euler: Engine.run('euler', P({ R0: 40, W0: 9, dt: 0.5, T: 6 })),
@@ -3486,6 +4308,7 @@
         ro.observe($('#pv')); ro.observe($('#c1'));
         window.addEventListener('resize', () => { schedulePreview(); Lab.dirty = true; if (typeof Arena !== 'undefined') Arena.resize(); });
         if (typeof Arena !== 'undefined') Arena.init($('#arena'));
+        if (typeof CalcLog !== 'undefined') CalcLog.init();
         if (typeof Splash !== 'undefined') Splash.init();
         if (typeof How !== 'undefined') How.init();
         document.fonts && document.fonts.ready.then(() => { schedulePreview(); Lab.dirty = true; });
