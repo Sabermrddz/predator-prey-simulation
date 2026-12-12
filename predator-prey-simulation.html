@@ -1,0 +1,3498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predator–Prey Ecosystem Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ==========================================================================
+   Tokens
+   ========================================================================== */
+    :root {
+      --sage: #DDEBE0;
+      --grid-minor: #B7D1BF;
+      --grid-major: #9FC0AB;
+      --forest: #1E4D3B;
+      --forest-2: #2B6350;
+      --cream: #FFF6E0;
+      --paper: #FFF4D6;
+      --amber: #F2B632;
+      --sky: #E6F0FA;
+      --blue: #1F4E8C;
+      --peach: #FDE7D9;
+      --red: #C0392B;
+      --prey: #2E9E5B;
+      --pred: #D6452F;
+      --accent: #2563A8;
+      --ink: #17212B;
+      --btn-green: #217A47;
+      --f-head: 'Bricolage Grotesque', 'Trebuchet MS', Georgia, serif;
+      --f-body: 'Atkinson Hyperlegible', 'Segoe UI', Verdana, system-ui, sans-serif;
+      --f-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --grid-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cpath d='M20.5 0V100M40.5 0V100M60.5 0V100M80.5 0V100M0 20.5H100M0 40.5H100M0 60.5H100M0 80.5H100' stroke='%23B7D1BF' stroke-width='1' fill='none'/%3E%3Cpath d='M0.5 0V100M0 0.5H100' stroke='%239FC0AB' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--sage) var(--grid-img);
+      color: var(--ink);
+      font: 400 16px/1.5 var(--f-body);
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--f-head);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0
+    }
+
+    p {
+      margin: 0
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit
+    }
+
+    .mono {
+      font-family: var(--f-mono);
+      font-variant-numeric: tabular-nums
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .topbar :focus-visible,
+    .splash-side :focus-visible {
+      outline-color: var(--amber)
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap
+    }
+
+    /* ==========================================================================
+   Top bar
+   ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--forest);
+      color: var(--cream);
+      border-bottom: 2px solid var(--ink);
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 clamp(12px, 3vw, 32px) 8px;
+    }
+
+    .brand {
+      font: 700 20px/1.2 var(--f-head);
+      white-space: nowrap
+    }
+
+    .brand small {
+      display: block;
+      font: 400 13px/1.2 var(--f-mono);
+      color: #CFE3D3;
+      margin-top: 2px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-left: auto
+    }
+
+    .tab {
+      min-height: 44px;
+      padding: 0 16px;
+      background: transparent;
+      color: var(--cream);
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background .12s, color .12s
+    }
+
+    .tab:hover {
+      border-color: var(--cream)
+    }
+
+    .tab[aria-current="page"] {
+      background: var(--cream);
+      color: var(--ink);
+      border-color: var(--ink)
+    }
+
+    @media (max-width:700px) {
+      .brand {
+        display: none
+      }
+
+      .tabs {
+        margin-left: 0;
+        width: 100%
+      }
+
+      .tab {
+        flex: 1;
+        padding: 0 6px;
+        font-size: 15px
+      }
+    }
+
+    .ruler {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 8px;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8'%3E%3Cpath d='M0.5 0V8M10.5 8V4M20.5 8V4M30.5 8V4M40.5 8V4' stroke='%23FFF6E0' stroke-opacity='.5' fill='none'/%3E%3C/svg%3E") repeat-x
+    }
+
+    /* ==========================================================================
+   Layout, panels
+   ========================================================================== */
+    main {
+      flex: 1
+    }
+
+    .view {
+      display: none
+    }
+
+    .view.active {
+      display: block
+    }
+
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px clamp(12px, 3vw, 32px) 40px
+    }
+
+    .sheet-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 24px;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ink)
+    }
+
+    .sec-title {
+      font-size: 32px
+    }
+
+    .sheet-note {
+      font-size: 16px;
+      max-width: 64ch
+    }
+
+    .panel {
+      --tint: #FFF4D6;
+      --shade: #D9C58C;
+      --bd: var(--ink);
+      background: var(--tint);
+      border: 2px solid var(--bd);
+      box-shadow: 4px 4px 0 var(--shade);
+      margin-bottom: 24px
+    }
+
+    .panel-h {
+      background: var(--amber);
+      color: var(--ink);
+      font-size: 20px;
+      padding: 8px 14px;
+      border-bottom: 2px solid var(--bd);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px
+    }
+
+    .panel-h .coord {
+      font: 500 13px var(--f-mono)
+    }
+
+    .panel-b {
+      padding: 12px 14px 14px
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 440px);
+      gap: 0 28px;
+      align-items: start
+    }
+
+    .col-side {
+      position: sticky;
+      top: 84px
+    }
+
+    @media (max-width:1180px) {
+      .setup-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+      }
+
+      .col-side {
+        position: static;
+        grid-column: 1 / -1
+      }
+    }
+
+    @media (max-width:760px) {
+      .setup-grid {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    /* Buttons: flat colour, hard offset shadow, press moves the button into its shadow */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform .08s ease-out, box-shadow .08s ease-out, background .12s
+    }
+
+    .btn:active,
+    .btn[aria-pressed="true"] {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--ink)
+    }
+
+    .btn-play {
+      background: var(--btn-green);
+      color: #fff
+    }
+
+    .btn-pause {
+      background: var(--amber)
+    }
+
+    .btn-reset {
+      background: transparent
+    }
+
+    .btn-run {
+      width: 100%;
+      min-height: 68px;
+      font: 700 24px var(--f-head);
+      background: var(--btn-green);
+      color: #fff;
+      box-shadow: 5px 5px 0 var(--ink)
+    }
+
+    .btn-run:active {
+      transform: translate(5px, 5px)
+    }
+
+    /* Form rows: slider + numeric field */
+    .row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 88px;
+      gap: 4px 12px;
+      align-items: center;
+      min-height: 46px;
+      padding: 2px 0
+    }
+
+    .lbl {
+      font-weight: 500;
+      font-size: 15px;
+      line-height: 1.25;
+      cursor: help;
+      display: flex;
+      flex-direction: column
+    }
+
+    .lbl .sym {
+      font: 700 18px var(--f-mono)
+    }
+
+    .lbl .nm {
+      font-size: 15px
+    }
+
+    .lbl small {
+      font-size: 13px;
+      opacity: .8
+    }
+
+    .lbl.inline {
+      flex-direction: row;
+      gap: 8px;
+      align-items: baseline
+    }
+
+    .rng {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 40px;
+      background: transparent;
+      margin: 0;
+      cursor: pointer
+    }
+
+    .rng::-webkit-slider-runnable-track {
+      height: 6px;
+      background: var(--ink);
+      border: 0
+    }
+
+    .rng::-moz-range-track {
+      height: 6px;
+      background: var(--ink);
+      border: 0
+    }
+
+    .rng::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 28px;
+      margin-top: -11px;
+      background: var(--amber);
+      border: 2px solid var(--ink);
+      border-radius: 0
+    }
+
+    .rng::-moz-range-thumb {
+      width: 12px;
+      height: 24px;
+      background: var(--amber);
+      border: 2px solid var(--ink);
+      border-radius: 0
+    }
+
+    .num,
+    select {
+      height: 44px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      padding: 0 8px;
+      font: 500 16px var(--f-mono);
+      border-radius: 0;
+      width: 100%
+    }
+
+    select {
+      font-family: var(--f-body);
+      font-weight: 700;
+      padding: 0 10px
+    }
+
+    .num {
+      text-align: right
+    }
+
+    @media (max-width:520px) {
+      .row {
+        grid-template-columns: minmax(0, 1fr) 88px;
+      }
+
+      .row .lbl {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 8px;
+        align-items: baseline
+      }
+    }
+
+    .seg {
+      display: flex;
+      gap: 0;
+      margin-bottom: 8px
+    }
+
+    .seg label {
+      flex: 1;
+      position: relative
+    }
+
+    .seg input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer
+    }
+
+    .seg span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 2px solid var(--ink);
+      margin-left: -2px;
+      background: #fff;
+      font-weight: 700;
+      pointer-events: none
+    }
+
+    .seg label:first-child span {
+      margin-left: 0
+    }
+
+    .seg input:checked+span {
+      background: var(--ink);
+      color: var(--cream)
+    }
+
+    .seg input:focus-visible+span {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .field-note {
+      font-size: 15px;
+      margin-top: 6px;
+      min-height: 2.9em
+    }
+
+    .lbl2 {
+      font-weight: 500;
+      font-size: 15px;
+      display: block;
+      margin-bottom: 4px
+    }
+
+    /* Tooltip */
+    .tip {
+      position: fixed;
+      z-index: 85;
+      max-width: 300px;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 10px 12px;
+      font-size: 15px;
+      line-height: 1.4;
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--amber);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .16s ease-out, transform .16s ease-out;
+      pointer-events: none;
+      left: 0;
+      top: 0
+    }
+
+    .tip.show {
+      opacity: 1;
+      transform: none
+    }
+
+    .tip b {
+      font-family: var(--f-mono);
+      color: var(--amber);
+      margin-right: 4px
+    }
+
+    /* Preview / charts */
+    canvas {
+      display: block;
+      width: 100%
+    }
+
+    .pv-canvas {
+      height: 320px
+    }
+
+    .fig {
+      margin: 0
+    }
+
+    figcaption {
+      font-size: 15px;
+      padding: 8px 14px 12px;
+      border-top: 1px solid var(--ink)
+    }
+
+    figcaption b {
+      font-family: var(--f-mono);
+      font-weight: 700;
+      font-size: 14px
+    }
+
+    .pv-read {
+      font-size: 14px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px
+    }
+
+    .pv-note {
+      font-size: 15px;
+      padding: 8px 14px;
+      border-top: 2px solid var(--red);
+      background: var(--peach)
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      padding: 8px 14px 0;
+      font-size: 14px
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .sw {
+      display: inline-block;
+      width: 22px;
+      height: 0;
+      border-top: 3px solid var(--ink)
+    }
+
+    .sw.dash {
+      border-top-style: dashed
+    }
+
+    .sw.dia {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink);
+      background: var(--amber);
+      transform: rotate(45deg)
+    }
+
+    .sw.dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: var(--accent)
+    }
+
+    /* ==========================================================================
+   Laboratory
+   ========================================================================== */
+    .lab-page {
+      padding-top: 16px
+    }
+
+    .stage-frame {
+      --shade: #5E8F4E;
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--shade);
+      background: var(--paper);
+      height: clamp(420px, 66vh, 780px);
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 28px
+    }
+
+    .stage-view {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #BFDDA8
+    }
+
+    .stage-view canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .hud {
+      position: absolute;
+      left: 46px;
+      top: 30px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 #D9C58C;
+      padding: 6px 12px 8px;
+      font-family: var(--f-mono);
+      min-width: 150px
+    }
+
+    .hud h3 {
+      font: 700 13px var(--f-mono);
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 2px;
+      margin-bottom: 4px
+    }
+
+    .hud div.l {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 16px
+    }
+
+    .hud b {
+      font-weight: 700
+    }
+
+    .hud .k-r {
+      color: #1B6B3C
+    }
+
+    .hud .k-w {
+      color: #A62E1C
+    }
+
+    .notice {
+      position: absolute;
+      left: 50%;
+      top: 30px;
+      transform: translateX(-50%);
+      width: min(520px, calc(100% - 24px));
+      background: var(--peach);
+      border: 2px solid var(--red);
+      box-shadow: 3px 3px 0 #D9A88F;
+      padding: 8px 12px;
+      font-size: 15px;
+      z-index: 3
+    }
+
+    .notice b {
+      color: var(--red)
+    }
+
+    @media (max-width:700px) {
+      .notice {
+        top: auto;
+        bottom: 10px
+      }
+
+      .hud {
+        left: 34px;
+        top: 24px
+      }
+    }
+
+    .agent-tip {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--cream);
+      font: 500 13px var(--f-mono);
+      padding: 4px 8px;
+      border: 1px solid var(--cream);
+      white-space: nowrap;
+      transform: translate(10px, -34px)
+    }
+
+    .strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      padding: 8px 12px;
+      background: var(--paper);
+      border-top: 2px solid var(--ink)
+    }
+
+    .strip .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      box-shadow: 2px 2px 0 var(--ink)
+    }
+
+    .strip .btn:active,
+    .strip .btn[aria-pressed="true"] {
+      transform: translate(2px, 2px)
+    }
+
+    .speed {
+      display: flex
+    }
+
+    .speed button {
+      min-width: 48px;
+      min-height: 44px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      margin-left: -2px;
+      font: 700 15px var(--f-mono);
+      cursor: pointer
+    }
+
+    .speed button:first-child {
+      margin-left: 0
+    }
+
+    .speed button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--cream)
+    }
+
+    .strip .sp {
+      flex: 1;
+      min-width: 8px
+    }
+
+    .timeline {
+      flex: 1 1 160px;
+      min-width: 120px;
+      height: 18px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      position: relative;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0.5 8V0' stroke='%2317212B' fill='none'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: bottom
+    }
+
+    .tl-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--prey);
+      width: 0;
+      opacity: .85
+    }
+
+    .tl-text {
+      font: 500 14px var(--f-mono);
+      white-space: nowrap
+    }
+
+    @media (max-width:700px) {
+      .strip .sp {
+        display: none
+      }
+
+      .stage-frame {
+        height: auto;
+        min-height: 0
+      }
+
+      .stage-view {
+        height: 56vh;
+        min-height: 340px;
+        flex: none
+      }
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 24px;
+      margin-bottom: 4px
+    }
+
+    @media (max-width:1050px) {
+      .charts {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    .chart {
+      margin-bottom: 24px;
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      box-shadow: 4px 4px 0 #9DB6D4;
+      display: flex;
+      flex-direction: column
+    }
+
+    .chart .panel-h {
+      border-bottom-color: var(--blue)
+    }
+
+    .chart canvas {
+      height: 300px;
+      touch-action: pan-y
+    }
+
+    .chart figcaption {
+      border-top: 1px solid var(--blue)
+    }
+
+    .chart .legend {
+      min-height: 2.6em
+    }
+
+    .analysis {
+      background: var(--peach);
+      border: 2px solid rgba(192, 57, 43, .4);
+      box-shadow: 4px 4px 0 #E2B9A3
+    }
+
+    .analysis .panel-h {
+      border-bottom-color: rgba(192, 57, 43, .6)
+    }
+
+    .an-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .an-cell:nth-child(3n+1) {
+      border-left: 0
+    }
+
+    .an-cell:nth-child(n+4) {
+      border-top: 1px solid rgba(23, 33, 43, .55)
+    }
+
+    .an-v.an-h {
+      font-size: 16px
+    }
+
+    .an-cell {
+      padding: 12px 16px;
+      border-left: 1px solid rgba(23, 33, 43, .55)
+    }
+
+    .an-cell:first-child {
+      border-left: 0
+    }
+
+    .an-l {
+      font-size: 15px;
+      font-weight: 500
+    }
+
+    .an-v {
+      font: 700 20px/1.35 var(--f-mono);
+      margin-top: 4px;
+      word-break: break-word
+    }
+
+    .an-s {
+      font-size: 14px;
+      margin-top: 2px
+    }
+
+    .an-text {
+      padding: 10px 16px 14px;
+      border-top: 1px solid rgba(23, 33, 43, .55);
+      font-size: 16px
+    }
+
+    @media (max-width:1100px) {
+      .an-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .an-cell {
+        border-left: 0;
+        border-top: 1px solid rgba(23, 33, 43, .35)
+      }
+    }
+
+    @media (max-width:520px) {
+      .an-grid {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    footer.sheet-foot {
+      border-top: 2px solid var(--ink);
+      background: var(--forest);
+      color: var(--cream);
+      padding: 14px clamp(12px, 3vw, 32px);
+      font-size: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 24px;
+      justify-content: space-between
+    }
+
+    footer.sheet-foot span {
+      font-family: var(--f-mono);
+      font-size: 13px
+    }
+
+    /* Plotter wipe between pages */
+    .wipe {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--forest);
+      border-left: 4px solid var(--ink);
+      border-right: 4px solid var(--amber);
+      pointer-events: none;
+      will-change: transform
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: .001ms !important;
+        animation-duration: .001ms !important;
+        scroll-behavior: auto !important
+      }
+    }
+
+    #arena {
+      cursor: crosshair;
+      touch-action: pan-y
+    }
+
+    /* ==========================================================================
+   Splash
+   ========================================================================== */
+    body.splash-on {
+      overflow: hidden
+    }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--sage);
+      display: grid;
+      grid-template-columns: minmax(320px, 44%) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      overflow: hidden;
+      will-change: transform
+    }
+
+    #spGrid {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none
+    }
+
+    .splash-side {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      position: relative;
+      background: var(--forest);
+      color: var(--cream);
+      border-right: 2px solid var(--ink);
+      padding: clamp(24px, 5vw, 60px) clamp(24px, 4vw, 56px) clamp(24px, 4vw, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+      min-width: 0
+    }
+
+    .splash-side::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='50'%3E%3Cpath d='M10 0.5H0M10 10.5H5M10 20.5H5M10 30.5H5M10 40.5H5' stroke='%23FFF6E0' stroke-opacity='.55' fill='none'/%3E%3C/svg%3E") repeat-y
+    }
+
+    .splash h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.7rem);
+      line-height: 1.08;
+      margin: 0 0 16px;
+      overflow-wrap: anywhere
+    }
+
+    .sp-badge {
+      display: inline-block;
+      font: 700 12.5px var(--f-mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--forest);
+      background: var(--amber);
+      padding: 5px 10px;
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink)
+    }
+
+    .sp-main {
+      margin: auto 0
+    }
+
+    .sp-kicker {
+      font: 500 13px var(--f-mono);
+      letter-spacing: .05em;
+      color: var(--amber);
+      margin-bottom: 12px
+    }
+
+    .sp-sub {
+      font-size: clamp(16px, 1.4vw, 18px);
+      border-top: 2px solid var(--amber);
+      padding-top: 12px;
+      max-width: 44ch
+    }
+
+    .sp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px
+    }
+
+    .sp-chip {
+      font: 700 13px var(--f-mono);
+      padding: 4px 10px;
+      border: 2px solid rgba(255, 246, 224, .7);
+      color: var(--cream)
+    }
+
+    .sp-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px
+    }
+
+    .sp-people {
+      flex: 1 1 250px;
+      min-width: 0;
+      background: rgba(255, 246, 224, .08);
+      border: 2px solid rgba(255, 246, 224, .55);
+      padding: 12px 16px
+    }
+
+    .sp-people-h {
+      font: 700 12px var(--f-mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px
+    }
+
+    .sp-names {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      font-weight: 700;
+      font-size: 16px
+    }
+
+    .sp-names li::before {
+      content: "▪ ";
+      color: var(--amber)
+    }
+
+    .sp-prof {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 246, 224, .4);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+      align-items: baseline;
+      font-size: 14px
+    }
+
+    .sp-prof b {
+      font-size: 18px;
+      color: var(--cream)
+    }
+
+    .sp-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 58px;
+      padding: 0 26px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--amber);
+      font: 700 22px var(--f-head);
+      cursor: pointer;
+      transition: transform .08s ease-out, box-shadow .08s ease-out, background .12s
+    }
+
+    .sp-ok span {
+      transition: transform .15s ease-out
+    }
+
+    .sp-ok:hover {
+      background: var(--amber)
+    }
+
+    .sp-ok:hover span {
+      transform: translateX(4px)
+    }
+
+    .sp-ok:active {
+      transform: translate(5px, 5px);
+      box-shadow: 0 0 0 var(--amber)
+    }
+
+    .sp-plot {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      min-height: 220px
+    }
+
+    .sp-plot canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .cartouche {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: end;
+      position: relative;
+      margin: 0 28px 28px;
+      width: min(440px, calc(100% - 56px));
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 #D9C58C;
+      font-size: 15px
+    }
+
+    .cartouche dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr)
+    }
+
+    .cartouche dt,
+    .cartouche dd {
+      margin: 0;
+      padding: 6px 10px;
+      border-top: 1px solid var(--ink)
+    }
+
+    .cartouche dt {
+      border-right: 1px solid var(--ink);
+      font-weight: 500;
+      font-size: 14px
+    }
+
+    .cartouche dd {
+      font-weight: 700
+    }
+
+    .cartouche dt:first-of-type,
+    .cartouche dt:first-of-type+dd {
+      border-top: 0
+    }
+
+    .cartouche dd.mono {
+      font-weight: 500;
+      font-size: 14px
+    }
+
+    .sp-t {
+      opacity: 0;
+      transition: opacity .6s ease-out;
+      transition-delay: var(--d, 0s)
+    }
+
+    .splash.go .sp-t {
+      opacity: 1
+    }
+
+    @media (max-width:820px) {
+      .splash {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(240px, 40vh) auto;
+        overflow-y: auto
+      }
+
+      .splash-side {
+        grid-column: 1;
+        grid-row: 1;
+        border-right: 0;
+        border-bottom: 2px solid var(--ink);
+        padding: 24px 20px;
+        gap: 18px
+      }
+
+      .splash-side::after {
+        display: none
+      }
+
+      .splash h1 {
+        margin: 0 0 4px
+      }
+
+      .sp-plot {
+        grid-column: 1;
+        grid-row: 2
+      }
+
+      .cartouche {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: stretch;
+        width: auto;
+        margin: 8px 16px 20px
+      }
+
+      .sp-ok {
+        height: 52px;
+        font-size: 20px
+      }
+
+      .sp-main {
+        margin: 8px 0
+      }
+    }
+
+    /* ==========================================================================
+   How it works
+   ========================================================================== */
+    .how-index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px
+    }
+
+    #howRoot>.sheet-head {
+      margin-top: 44px
+    }
+
+    .how-index a {
+      white-space: nowrap;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 2px 2px 0 var(--ink)
+    }
+
+    .how-index a.on {
+      background: var(--ink);
+      color: var(--cream)
+    }
+
+    .how-index a span {
+      font-family: var(--f-mono);
+      margin-right: 8px
+    }
+
+    /* --tb = measured top-bar height (set in JS). The pinned frame fills the viewport below the bar and centers its content vertically.
+   Scroll travel is 165vh per stage: the drawings advance about 30% slower per scroll distance than before. */
+    :root {
+      --tb: 76px
+    }
+
+    .stage {
+      position: relative;
+      height: calc(100vh - var(--tb) + 165vh);
+      scroll-margin-top: var(--tb)
+    }
+
+    .stage-inner {
+      position: sticky;
+      top: var(--tb);
+      height: calc(100vh - var(--tb));
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 28px;
+      align-items: center;
+      align-content: center
+    }
+
+    .stage-inner .panel {
+      margin: 0
+    }
+
+    @media (max-width:900px),
+    (max-height:700px) {
+      .stage {
+        height: auto;
+        margin-bottom: 36px
+      }
+
+      .stage-inner {
+        position: static;
+        height: auto;
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    .st-title {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .seq {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background: var(--ink);
+      color: var(--cream);
+      font: 700 20px var(--f-mono)
+    }
+
+    .st-text p+p {
+      margin-top: 8px
+    }
+
+    .formula {
+      font: 500 17px/1.7 var(--f-mono);
+      background: #fff;
+      border: 2px solid var(--ink);
+      padding: 8px 12px;
+      margin-top: 14px;
+      overflow-x: auto;
+      overflow-y: hidden
+    }
+
+    .formula sub {
+      font-size: .72em
+    }
+
+    #st5 {
+      height: calc(100vh - var(--tb) + 260vh)
+    }
+
+    @media (max-width:900px),
+    (max-height:700px) {
+      #st5 {
+        height: auto
+      }
+    }
+
+    .rk-eq-line {
+      display: block;
+      opacity: 0;
+      transform: translateY(10px) scale(.94);
+      transform-origin: left center;
+      transition: opacity .55s ease-out var(--d, 0s), transform .55s cubic-bezier(.22, 1.28, .36, 1) var(--d, 0s)
+    }
+
+    #st5.eq-in .rk-eq-line {
+      opacity: 1;
+      transform: none
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .rk-eq-line {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .how-canvas {
+      height: clamp(290px, 46vh, 420px)
+    }
+
+    #st3 .how-canvas {
+      height: clamp(340px, 56vh, 470px)
+    }
+
+    .st-fig figcaption {
+      border-top: 1px solid var(--blue)
+    }
+
+    .cycle {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--blue)
+    }
+
+    .cycle li {
+      padding: 8px 12px;
+      font-size: 15px;
+      line-height: 1.35;
+      border-bottom: 1px solid var(--blue)
+    }
+
+    .cycle li:nth-child(odd) {
+      border-right: 1px solid var(--blue)
+    }
+
+    .cycle li.on {
+      background: var(--amber)
+    }
+
+    .cycle li b {
+      font-family: var(--f-mono);
+      margin-right: 4px
+    }
+
+    @media (max-width:520px) {
+      .cycle {
+        grid-template-columns: 1fr
+      }
+
+      .cycle li:nth-child(odd) {
+        border-right: 0
+      }
+    }
+
+    .eqs {
+      padding: 28px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      font-family: var(--f-mono);
+      font-size: clamp(18px, 2.3vw, 26px);
+      font-weight: 500
+    }
+
+    .eq-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px 12px
+    }
+
+    .eq-line>* {
+      margin-top: 2px
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: .8em;
+      line-height: 1.15;
+      align-self: center
+    }
+
+    .frac>span:first-child {
+      border-bottom: 2px solid currentColor;
+      padding: 0 6px 2px
+    }
+
+    .op {
+      align-self: center
+    }
+
+    .term {
+      display: inline-block;
+      padding: 4px 8px;
+      border: 2px solid transparent;
+      cursor: help;
+      text-align: center;
+      outline-offset: 3px
+    }
+
+    .term::after {
+      content: attr(data-label);
+      display: block;
+      font: 500 14px var(--f-body);
+      border-top: 1px solid var(--ink);
+      margin-top: 6px;
+      padding-top: 2px
+    }
+
+    .term.on {
+      background: var(--amber);
+      border-color: var(--ink)
+    }
+
+    .term-box {
+      margin: 6px 18px 18px;
+      padding: 10px 12px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      font-size: 16px;
+      min-height: 6.2em
+    }
+
+    .term-box b {
+      font-family: var(--f-mono)
+    }
+
+    .term-box .tx {
+      display: block;
+      font: 700 18px var(--f-mono);
+      margin-bottom: 4px
+    }
+  </style>
+</head>
+
+<body>
+  <div id="splash" class="splash" role="dialog" aria-modal="true" aria-labelledby="sp-title">
+    <canvas id="spGrid" aria-hidden="true"></canvas>
+    <div class="splash-side">
+      <div class="sp-t" style="--d:0s"><span class="sp-badge">Modeling &amp; Simulation · 2026/2027</span></div>
+      <div class="sp-main">
+        <p class="sp-kicker sp-t" style="--d:.08s">Model · numerical solvers · live simulation</p>
+        <h1 id="sp-title" class="sp-t" style="--d:.15s">Predator–Prey Ecosystem Simulation</h1>
+        <p class="sp-sub sp-t" style="--d:.3s">Rabbits, wolves, two equations and two solvers: watch the cycles appear,
+          then see why the method matters.</p>
+        <div class="sp-chips sp-t" style="--d:.4s" aria-label="Topics"><span class="sp-chip">Lotka–Volterra</span><span
+            class="sp-chip">Euler</span><span class="sp-chip">Runge–Kutta 4</span></div>
+      </div>
+      <div class="sp-bottom sp-t" style="--d:.5s">
+        <div class="sp-people">
+          <div class="sp-people-h">Group 1 – AI · 4th year AI Engineering</div>
+          <ul class="sp-names">
+            <li>Mourad Mostafa Saber</li>
+            <li>Moumen Mesbah</li>
+            <li>Zidani Abd El Hamid</li>
+          </ul>
+          <div class="sp-prof"><span>Supervised by</span><b>Prof. Riadh Hocine</b></div>
+        </div>
+        <button id="spOk" class="sp-ok" type="button" aria-label="Start: open the setup page">Start <span
+            aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="sp-plot"><canvas id="spPlot" role="img"
+        aria-label="Phase portrait of rabbits against wolves: closed orbits around the equilibrium (25, 10), drawn by a pen plotter."></canvas>
+    </div>
+    <aside class="cartouche sp-t" style="--d:.45s" aria-label="Title block">
+      <dl>
+        <dt>Project</dt>
+        <dd>Predator–Prey Ecosystem Simulation</dd>
+        <dt>Course</dt>
+        <dd>Modeling &amp; Simulation, 4th year AI Engineering</dd>
+        <dt>Year</dt>
+        <dd>2026/2027 · Group 1 – AI</dd>
+        <dt>Model</dt>
+        <dd class="mono">dR/dt = αR(1 − R/K) − βRW<br>dW/dt = δRW − γW</dd>
+      </dl>
+    </aside>
+  </div>
+
+
+  <header class="topbar">
+    <div class="brand">Predator–Prey Lab<small>Lotka–Volterra · Euler · RK4</small></div>
+    <nav class="tabs" aria-label="Pages">
+      <button class="tab" data-view="setup" aria-current="page">Setup</button>
+      <button class="tab" data-view="lab">Laboratory</button>
+      <button class="tab" data-view="how">How it works</button>
+    </nav>
+    <div class="ruler" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <!-- ===================== SETUP ===================== -->
+    <section id="view-setup" class="view active" aria-labelledby="h-setup">
+      <div class="page">
+        <div class="sheet-head">
+          <h2 id="h-setup" class="sec-title">Experiment setup</h2>
+          <p class="sheet-note">Sheet 1 of 3. Choose a solver, set the parameters, then run. The preview redraws as you
+            edit.</p>
+        </div>
+        <div class="setup-grid">
+          <div class="col">
+            <section class="panel" style="--tint:#FFF4D6;--shade:#D9C58C">
+              <h3 class="panel-h">Scenario</h3>
+              <div class="panel-b">
+                <label class="lbl2" for="preset">Preset scenario</label>
+                <select id="preset">
+                  <option value="classic">Classic cycles</option>
+                  <option value="equilibrium">Start at equilibrium</option>
+                  <option value="euler">Euler instability</option>
+                  <option value="logistic">Logistic stable spiral</option>
+                  <option value="strong">Strong predation</option>
+                  <option value="custom" hidden>Custom values</option>
+                </select>
+                <p class="field-note" id="preset-note"></p>
+              </div>
+            </section>
+            <section class="panel" style="--tint:#FFF0C9;--shade:#D5BE80">
+              <h3 class="panel-h">Parameters <span class="coord">dR/dt, dW/dt</span></h3>
+              <div class="panel-b" data-fields="alpha,beta,delta,gamma,K"></div>
+            </section>
+          </div>
+          <div class="col">
+            <section class="panel" style="--tint:#FFF8E3;--shade:#DECF9F">
+              <h3 class="panel-h">Method</h3>
+              <div class="panel-b" id="method-scope">
+                <p class="lbl2"><span class="lbl inline" id="lb-method" style="display:inline-flex"><span
+                      class="nm">Solver</span></span></p>
+                <div class="seg" role="radiogroup" aria-labelledby="lb-method">
+                  <label><input type="radio" name="method" value="euler"><span>Euler</span></label>
+                  <label><input type="radio" name="method" value="rk4"><span>RK4</span></label>
+                  <label><input type="radio" name="method" value="compare"><span>Compare</span></label>
+                </div>
+                <p class="field-note" id="method-note"></p>
+              </div>
+            </section>
+            <section class="panel" style="--tint:#FCEFD0;--shade:#D6C085">
+              <h3 class="panel-h">Initial values <span class="coord">t = 0</span></h3>
+              <div class="panel-b" data-fields="R0,W0"></div>
+            </section>
+            <section class="panel" style="--tint:#FFF2CE;--shade:#D9C382">
+              <h3 class="panel-h">Simulation settings</h3>
+              <div class="panel-b" data-fields="dt,T,speed"></div>
+            </section>
+          </div>
+          <div class="col-side">
+            <section class="panel" style="--tint:#E6F0FA;--shade:#9DB6D4;--bd:#1F4E8C">
+              <h3 class="panel-h">Preview</h3>
+              <figure class="fig">
+                <canvas id="pv" class="pv-canvas" role="img"
+                  aria-label="Phase portrait preview of the current setup"></canvas>
+                <div class="pv-read mono" id="pv-read"></div>
+                <div class="pv-note" id="pv-note" hidden></div>
+                <figcaption><b>Fig. 0 –</b> Phase portrait preview: rabbits R against wolves W for the values on this
+                  sheet.</figcaption>
+              </figure>
+            </section>
+            <button class="btn btn-run" id="runBtn" type="button">Run simulation</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LABORATORY ===================== -->
+    <section id="view-lab" class="view" aria-label="Laboratory">
+      <div class="page lab-page">
+        <section class="stage-frame" aria-label="Ecosystem stage">
+          <div class="stage-view" id="stageView">
+            <canvas id="arena"
+              aria-label="Top-down survey plot of rabbits and wolves. Agent counts follow the model."></canvas>
+            <div class="hud" role="group" aria-label="Readout">
+              <h3>Readout</h3>
+              <div class="l"><span>t</span><b id="hud-t">0.00</b></div>
+              <div class="l k-r"><span>R</span><b id="hud-r">0.0</b></div>
+              <div class="l k-w"><span>W</span><b id="hud-w">0.0</b></div>
+            </div>
+            <div class="notice" id="notice" role="status" hidden></div>
+            <div class="agent-tip" id="agentTip" hidden></div>
+          </div>
+          <div class="strip" role="group" aria-label="Playback controls">
+            <button class="btn btn-play" id="btnPlay" type="button" aria-pressed="false">Play</button>
+            <button class="btn btn-pause" id="btnPause" type="button" aria-pressed="false">Pause</button>
+            <button class="btn" id="btnStep" type="button" title="Advance 0.25 time units">Step</button>
+            <button class="btn btn-reset" id="btnReset" type="button">Reset</button>
+            <div class="speed" id="speedGrp" role="group" aria-label="Playback speed">
+              <button type="button" data-speed="0.5" aria-pressed="false">×0.5</button>
+              <button type="button" data-speed="1" aria-pressed="false">×1</button>
+              <button type="button" data-speed="2" aria-pressed="false">×2</button>
+              <button type="button" data-speed="4" aria-pressed="false">×4</button>
+            </div>
+            <div class="timeline" aria-hidden="true">
+              <div class="tl-fill" id="tlFill"></div>
+            </div>
+            <span class="tl-text" id="tlText">t 0 / 0</span>
+            <span class="sp"></span>
+            <button class="btn btn-reset" id="btnBack" type="button">Back to setup</button>
+          </div>
+        </section>
+
+        <div class="charts">
+          <figure class="chart fig">
+            <h3 class="panel-h">Populations</h3>
+            <div class="legend" id="lg1"></div>
+            <canvas id="c1" role="img"
+              aria-label="Rabbit and wolf populations against time. Hover to read exact values."></canvas>
+            <figcaption><b>Fig. 1 –</b> Population against time. Hover the plot for exact values.</figcaption>
+          </figure>
+          <figure class="chart fig">
+            <h3 class="panel-h">Phase portrait</h3>
+            <div class="legend" id="lg2"></div>
+            <canvas id="c2" role="img"
+              aria-label="Phase portrait of rabbits against wolves with equilibrium marker and current state."></canvas>
+            <figcaption><b>Fig. 2 –</b> Phase portrait (R, W). The dashed line is the full orbit; the thick segment is
+              the recent path.</figcaption>
+          </figure>
+          <figure class="chart fig">
+            <h3 class="panel-h">Euler against RK4</h3>
+            <div class="legend" id="lg3"></div>
+            <canvas id="c3" role="img" aria-label="Euler and RK4 solutions overlaid on identical inputs."></canvas>
+            <figcaption><b>Fig. 3 –</b> Both solvers on identical inputs. Gap now: <span class="mono" id="gap">–</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <section class="analysis" aria-labelledby="h-an">
+          <h3 class="panel-h" id="h-an">Analysis <span class="coord" id="an-src"></span></h3>
+          <div class="an-grid">
+            <div class="an-cell">
+              <div class="an-l">Equilibrium (R*, W*)</div>
+              <div class="an-v" id="an-eq">–</div>
+            </div>
+            <div class="an-cell">
+              <div class="an-l">Eigenvalues</div>
+              <div class="an-v">
+                <div id="an-l1">–</div>
+                <div id="an-l2">–</div>
+              </div>
+            </div>
+            <div class="an-cell">
+              <div class="an-l">Stability</div>
+              <div class="an-v" id="an-class">–</div>
+            </div>
+            <div class="an-cell">
+              <div class="an-l">Theoretical period 2π/√(αγ)</div>
+              <div class="an-v" id="an-tp">–</div>
+            </div>
+            <div class="an-cell">
+              <div class="an-l">Measured period</div>
+              <div class="an-v" id="an-mp">–</div>
+              <div class="an-s" id="an-mps"></div>
+            </div>
+            <div class="an-cell">
+              <div class="an-l" title="H = δR − γ ln R + βW − α ln W">Drift of H (conserved quantity)</div>
+              <div class="an-v an-h">
+                <div id="an-h1">–</div>
+                <div id="an-h2">–</div>
+              </div>
+              <div class="an-s" id="an-hs"></div>
+            </div>
+          </div>
+          <p class="an-text" id="an-text"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== HOW IT WORKS ===================== -->
+    <section id="view-how" class="view" aria-label="How it works">
+      <div class="page how" id="howRoot"></div>
+    </section>
+  </main>
+
+  <footer class="sheet-foot">
+    <div>Modeling &amp; Simulation · 4th year AI Engineering · Group 1</div>
+    <span>Mourad Mostafa Saber · Moumen Mesbah · Zidani Abd El Hamid · Supervisor: Prof. Riadh Hocine</span>
+  </footer>
+
+  <div id="tip" class="tip" role="tooltip"></div>
+  <div id="wipe" class="wipe" hidden aria-hidden="true"></div>
+
+  <!-- ==========================================================================
+     MATH ENGINE  (self-contained module: no DOM access)
+     ========================================================================== -->
+  <script id="engine">
+    /*
+      Lotka–Volterra predator–prey model with optional logistic prey growth.
+    
+          dR/dt = α R (1 − R/K) − β R W        R = rabbits (prey)
+          dW/dt = δ R W − γ W                  W = wolves  (predators)
+    
+      K = 0 switches the logistic factor off, which gives the classic model
+      dR/dt = α R − β R W.
+    
+      Two fixed-step solvers are provided: explicit Euler and classical RK4.
+      Populations are clamped at >= 0 after every step.
+    */
+    const Engine = (function () {
+      'use strict';
+
+      // Extinction threshold: below half an individual, round(N) = 0.
+      const EXTINCT_BELOW = 0.5;
+
+      /* ---------------------------- Model ---------------------------- */
+
+      // Right-hand side f(R, W). Writes into out[0] = dR/dt, out[1] = dW/dt.
+      // Negative inputs (possible inside RK4 stages) are treated as zero.
+      function deriv(p, R, W, out) {
+        if (R < 0) R = 0;
+        if (W < 0) W = 0;
+        const logistic = p.K > 0 ? (1 - R / p.K) : 1;   // logistic factor, 1 when K = 0
+        out[0] = p.alpha * R * logistic - p.beta * R * W; // growth − predation
+        out[1] = p.delta * R * W - p.gamma * W;           // feeding − death
+      }
+
+      // Coexistence equilibrium. Setting dW/dt = 0 gives R* = γ/δ.
+      // Setting dR/dt = 0 then gives W* = (α/β)(1 − R*/K).
+      // If K > 0 and R* >= K there is no positive coexistence point;
+      // the system ends at the prey-only state (K, 0).
+      function equilibrium(p) {
+        const Rs = p.gamma / p.delta;
+        if (p.K > 0 && Rs >= p.K) return { R: p.K, W: 0, coexist: false };
+        const Ws = (p.alpha / p.beta) * (p.K > 0 ? 1 - Rs / p.K : 1);
+        return { R: Rs, W: Ws, coexist: true };
+      }
+
+      // Linearisation at the equilibrium. At the coexistence point the Jacobian has
+      //   trace = −α R*/K  (0 when K = 0),   det = β δ R* W*
+      // so λ = (trace ± √(trace² − 4 det)) / 2.
+      // At (K, 0) the eigenvalues are −α and δK − γ (saddle: unstable).
+      function analysis(p) {
+        const eq = equilibrium(p);
+        const period = 2 * Math.PI / Math.sqrt(p.alpha * p.gamma);
+        let kind, l;
+        if (!eq.coexist) {
+          kind = 'saddle';
+          l = [{ re: -p.alpha, im: 0 }, { re: p.delta * p.K - p.gamma, im: 0 }];
+        } else {
+          const tr = p.K > 0 ? -p.alpha * eq.R / p.K : 0;
+          const det = p.beta * p.delta * eq.R * eq.W;
+          const disc = tr * tr - 4 * det;
+          if (disc < 0) {
+            const im = Math.sqrt(-disc) / 2;
+            l = [{ re: tr / 2, im: im }, { re: tr / 2, im: -im }];
+            kind = Math.abs(tr) < 1e-12 ? 'center' : (tr < 0 ? 'focus' : 'unstable');
+          } else {
+            const s = Math.sqrt(disc);
+            l = [{ re: (tr + s) / 2, im: 0 }, { re: (tr - s) / 2, im: 0 }];
+            kind = tr < 0 ? 'node' : 'unstable';
+          }
+        }
+        return { eq: eq, eig: l, kind: kind, period: period };
+      }
+
+      /* ---------------------------- Solvers ---------------------------- */
+
+      // Scratch slope vectors, reused to avoid allocation inside the time loop.
+      const k1 = [0, 0], k2 = [0, 0], k3 = [0, 0], k4 = [0, 0];
+
+      // Explicit Euler: y(n+1) = y(n) + h f(y(n)). First order, drifts outward on cycles.
+      function stepEuler(p, s, h) {
+        deriv(p, s[0], s[1], k1);
+        s[0] = Math.max(0, s[0] + h * k1[0]);
+        s[1] = Math.max(0, s[1] + h * k1[1]);
+      }
+
+      // Classical Runge–Kutta of order 4: four slopes, weights 1-2-2-1 over 6.
+      function stepRK4(p, s, h) {
+        const R = s[0], W = s[1];
+        deriv(p, R, W, k1);                                      // slope at the start
+        deriv(p, R + h / 2 * k1[0], W + h / 2 * k1[1], k2);      // slope at the midpoint using k1
+        deriv(p, R + h / 2 * k2[0], W + h / 2 * k2[1], k3);      // slope at the midpoint using k2
+        deriv(p, R + h * k3[0], W + h * k3[1], k4);              // slope at the end using k3
+        s[0] = Math.max(0, R + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+        s[1] = Math.max(0, W + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+      }
+
+      // Integrate from t = 0 to T with n = round(T/dt) equal steps and store
+      // (t, R, W) for every step. Returns a "series" object.
+      function run(method, p) {
+        const n = Math.max(1, Math.round(p.T / p.dt));
+        const h = p.T / n;
+        const t = new Float64Array(n + 1), R = new Float64Array(n + 1), W = new Float64Array(n + 1);
+        const step = method === 'euler' ? stepEuler : stepRK4;
+        const s = [p.R0, p.W0];
+        R[0] = s[0]; W[0] = s[1];
+        const ext = { R: null, W: null };
+        let maxR = R[0], minR = R[0], maxW = W[0];
+        for (let i = 1; i <= n; i++) {
+          step(p, s, h);
+          t[i] = i * h; R[i] = s[0]; W[i] = s[1];
+          if (s[0] > maxR) maxR = s[0];
+          if (s[0] < minR) minR = s[0];
+          if (s[1] > maxW) maxW = s[1];
+          if (ext.R === null && s[0] < EXTINCT_BELOW) ext.R = t[i];
+          if (ext.W === null && s[1] < EXTINCT_BELOW) ext.W = t[i];
+        }
+        // Peak times of R(t), refined with a parabola through three samples.
+        const peaks = [];
+        const span = maxR - minR;
+        if (span > 1e-3 * Math.max(1, maxR)) {
+          for (let i = 1; i < n; i++) {
+            if (R[i] > R[i - 1] && R[i] >= R[i + 1]) {
+              const den = R[i - 1] - 2 * R[i] + R[i + 1];
+              const off = den !== 0 ? 0.5 * (R[i - 1] - R[i + 1]) / den : 0;
+              peaks.push(t[i] + off * h);
+            }
+          }
+        }
+        return {
+          method: method, n: n, h: h, T: p.T, t: t, R: R, W: W, ext: ext,
+          maxR: maxR, maxW: maxW, max: Math.max(maxR, maxW, 1), peaks: peaks
+        };
+      }
+
+      // Linear interpolation of a series at time tt.
+      function sample(S, tt) {
+        if (tt <= 0) return { t: 0, R: S.R[0], W: S.W[0] };
+        if (tt >= S.t[S.n]) return { t: S.t[S.n], R: S.R[S.n], W: S.W[S.n] };
+        const i = Math.min(S.n - 1, Math.floor(tt / S.h));
+        const f = (tt - S.t[i]) / S.h;
+        return { t: tt, R: S.R[i] + (S.R[i + 1] - S.R[i]) * f, W: S.W[i] + (S.W[i + 1] - S.W[i]) * f };
+      }
+
+      // Measured period: mean spacing of the R(t) peaks that are already behind time tt.
+      function measuredPeriod(S, tt) {
+        const pk = S.peaks.filter(function (x) { return x <= tt - S.h; });
+        if (pk.length < 2) return null;
+        return (pk[pk.length - 1] - pk[0]) / (pk.length - 1);
+      }
+
+      return {
+        deriv: deriv, equilibrium: equilibrium, analysis: analysis, stepEuler: stepEuler, stepRK4: stepRK4,
+        run: run, sample: sample, measuredPeriod: measuredPeriod, EXTINCT_BELOW: EXTINCT_BELOW
+      };
+    })();
+  </script>
+
+  <!-- ==========================================================================
+     APPLICATION
+     ========================================================================== -->
+  <script id="app">
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+         Helpers
+         ========================================================================== */
+      const $ = (s, r) => (r || document).querySelector(s);
+      const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const easeOut = t => 1 - Math.pow(1 - t, 3);
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let REDUCED = mq.matches;
+      mq.addEventListener('change', e => { REDUCED = e.matches; });
+      const f = (v, d) => (+v).toFixed(d).replace('-', '−');
+      const C = { prey: '#2E9E5B', pred: '#D6452F', ink: '#17212B', acc: '#2563A8', blue: '#1F4E8C', grid: '#C5D8EC', amber: '#F2B632', cream: '#FFF4D6' };
+      const MONO = '13px "JetBrains Mono", ui-monospace, Consolas, monospace';
+      const TIME_PER_SEC = 2;       // simulated time units per real second at speed x1
+
+      /* ==========================================================================
+         Simulation state
+         ========================================================================== */
+      const FIELDS = {
+        alpha: { sym: 'α', name: 'Rabbit growth', min: 0.1, max: 2, step: 0.01, dec: 2 },
+        beta: { sym: 'β', name: 'Predation rate', min: 0.005, max: 0.5, step: 0.001, dec: 3 },
+        delta: { sym: 'δ', name: 'Wolf gain', min: 0.005, max: 0.1, step: 0.001, dec: 3 },
+        gamma: { sym: 'γ', name: 'Wolf death', min: 0.1, max: 2, step: 0.01, dec: 2 },
+        K: { sym: 'K', name: 'Carrying capacity', hint: '0 = no limit', min: 0, max: 300, step: 1, dec: 0 },
+        R0: { sym: 'R₀', name: 'Rabbits at start', min: 1, max: 200, step: 1, dec: 0 },
+        W0: { sym: 'W₀', name: 'Wolves at start', min: 1, max: 100, step: 1, dec: 0 },
+        dt: { sym: 'Δt', name: 'Time step', min: 0.001, max: 0.5, step: 0.001, dec: 3 },
+        T: { sym: 'T', name: 'Total time', min: 10, max: 200, step: 1, dec: 0 },
+        speed: { sym: '×', name: 'Playback speed', min: 0.25, max: 4, step: 0.25, dec: 2 }
+      };
+      const TIPS = {
+        alpha: ['α', 'How fast rabbits multiply when there are no wolves.'],
+        beta: ['β', 'How often a wolf meeting a rabbit ends in a catch.'],
+        delta: ['δ', 'How much wolf growth each caught rabbit gives.'],
+        gamma: ['γ', 'How fast wolves die off without food.'],
+        K: ['K', 'Maximum number of rabbits the land can feed (0 = no limit).'],
+        R0: ['R₀', 'Rabbits at the start.'],
+        W0: ['W₀', 'Wolves at the start.'],
+        dt: ['Δt', 'Size of one time step. Smaller is more accurate.'],
+        T: ['T', 'How long the simulation runs.'],
+        speed: ['Speed', 'How fast the animation plays.'],
+        method: ['Method', 'Euler is simple but drifts; RK4 is more accurate.']
+      };
+      const base = { alpha: 1, beta: 0.1, delta: 0.02, gamma: 0.5, K: 0, R0: 40, W0: 9, dt: 0.01, T: 60, speed: 1 };
+      const PRESETS = {
+        classic: { method: 'rk4', note: 'Classic cycles: rabbits and wolves oscillate with constant amplitude around (25, 10).', p: Object.assign({}, base) },
+        equilibrium: { method: 'rk4', note: 'Start at equilibrium: both populations stay constant at (25, 10).', p: Object.assign({}, base, { R0: 25, W0: 10 }) },
+        euler: { method: 'euler', note: 'Euler instability: with Δt = 0.05 the Euler orbit spirals outward. Switch to RK4 or Compare to see the orbit stay closed.', p: Object.assign({}, base, { dt: 0.05 }) },
+        logistic: { method: 'rk4', note: 'Logistic stable spiral: with K = 100 the cycles fade out and settle at (25, 7.5).', p: Object.assign({}, base, { K: 100 }) },
+        strong: { method: 'rk4', note: 'Strong predation: α = 0.8, β = 0.3, δ = 0.05, γ = 0.4. Deep population drops, close to extinction.', p: Object.assign({}, base, { alpha: 0.8, beta: 0.3, delta: 0.05, gamma: 0.4, R0: 30, W0: 15 }) }
+      };
+      const METHOD_NOTES = {
+        euler: 'Euler: one slope per step. Simple, but the orbit drifts outward.',
+        rk4: 'RK4: four slopes per step. Stays close to the exact orbit.',
+        compare: 'Compare: both solvers run on the same inputs. RK4 drives the stage; Euler is overlaid.'
+      };
+      const state = { method: 'rk4', preset: 'classic', p: Object.assign({}, base) };
+
+      const Sim = {
+        data: null, params: null, method: 'rk4', driver: null, an: null,
+        t: 0, playing: false, speed: 1, sig: '',
+        build(p, method) {
+          this.params = Object.assign({}, p);
+          this.method = method;
+          this.data = { euler: Engine.run('euler', p), rk4: Engine.run('rk4', p) };
+          this.driver = method === 'euler' ? this.data.euler : this.data.rk4;
+          this.an = Engine.analysis(p);
+          this.t = 0; this.speed = p.speed; this.playing = false;
+          this.sig = JSON.stringify([p, method]);
+        }
+      };
+
+      /* ==========================================================================
+         Renderers: shared canvas helpers
+         ========================================================================== */
+      function prep(cv) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const r = cv.getBoundingClientRect();
+        const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+        if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx: ctx, w: w, h: h };
+      }
+      function niceTicks(max, n) {
+        max = Math.max(max, 1e-6);
+        const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+        const step = (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * mag;
+        return { step: step, top: Math.ceil(max / step - 1e-9) * step };
+      }
+      const decOf = step => step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
+
+      // Draws grid, axes, ticks and axis titles. Returns coordinate mappers.
+      function plotFrame(ctx, w, h, xmax, ymax, ylab, xlab, gridCol) {
+        const m = { l: 50, r: 16, t: 28, b: 44 };
+        const xt = niceTicks(xmax, 6), yt = niceTicks(ymax, 5);
+        const pw = w - m.l - m.r, ph = h - m.t - m.b;
+        const X = v => m.l + v / xt.top * pw, Y = v => m.t + ph - v / yt.top * ph;
+        ctx.font = MONO; ctx.lineWidth = 1; ctx.setLineDash([]);
+        if (gridCol !== null) {
+          ctx.strokeStyle = gridCol || C.grid; ctx.beginPath();
+          for (let v = 0; v <= xt.top + 1e-9; v += xt.step) { const x = Math.round(X(v)) + .5; ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); }
+          for (let v = 0; v <= yt.top + 1e-9; v += yt.step) { const y = Math.round(Y(v)) + .5; ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = C.blue; ctx.lineWidth = 1.5; ctx.beginPath();
+        ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.lineTo(m.l + pw, m.t + ph); ctx.stroke();
+        ctx.lineWidth = 1; ctx.fillStyle = C.ink; ctx.strokeStyle = C.ink;
+        const dx = decOf(xt.step), dy = decOf(yt.step);
+        ctx.beginPath();
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= xt.top + 1e-9; v += xt.step) {
+          const x = Math.round(X(v)) + .5;
+          ctx.moveTo(x, m.t + ph); ctx.lineTo(x, m.t + ph + 6);
+          const xm = Math.round(X(v + xt.step / 2)) + .5;
+          if (v + xt.step / 2 <= xt.top) { ctx.moveTo(xm, m.t + ph); ctx.lineTo(xm, m.t + ph + 3); }
+          ctx.fillText(v.toFixed(dx), x, m.t + ph + 20);
+        }
+        ctx.textAlign = 'right';
+        for (let v = 0; v <= yt.top + 1e-9; v += yt.step) {
+          const y = Math.round(Y(v)) + .5;
+          ctx.moveTo(m.l, y); ctx.lineTo(m.l - 6, y);
+          const ym = Math.round(Y(v + yt.step / 2)) + .5;
+          if (v + yt.step / 2 <= yt.top) { ctx.moveTo(m.l, ym); ctx.lineTo(m.l - 3, ym); }
+          ctx.fillText(v.toFixed(dy), m.l - 9, y + 4);
+        }
+        ctx.stroke();
+        ctx.textAlign = 'left'; ctx.fillText(ylab, m.l - 36 > 4 ? 6 : 4, 14);
+        ctx.textAlign = 'right'; ctx.fillText(xlab, m.l + pw, h - 6);
+        return { m: m, pw: pw, ph: ph, X: X, Y: Y, xt: xt, yt: yt, invX: px => (px - m.l) / pw * xt.top };
+      }
+
+      // Strokes the part of series S between times t0 and t1 using mapper functions fx, fy.
+      function trace(ctx, S, t0, t1, fx, fy) {
+        t0 = clamp(t0, 0, S.T); t1 = clamp(t1, 0, S.T);
+        const i0 = Math.min(S.n, Math.ceil(t0 / S.h - 1e-9)), i1 = Math.min(S.n, Math.floor(t1 / S.h + 1e-9));
+        const stride = Math.max(1, Math.floor((i1 - i0) / 700));
+        let q = Engine.sample(S, t0);
+        ctx.beginPath(); ctx.moveTo(fx(q.t, q.R, q.W), fy(q.t, q.R, q.W));
+        let last = -1;
+        for (let i = i0; i <= i1; i += stride) { ctx.lineTo(fx(S.t[i], S.R[i], S.W[i]), fy(S.t[i], S.R[i], S.W[i])); last = i; }
+        if (last !== i1 && i1 >= i0) ctx.lineTo(fx(S.t[i1], S.R[i1], S.W[i1]), fy(S.t[i1], S.R[i1], S.W[i1]));
+        if (i1 < S.n && t1 > S.t[i1] + 1e-9) { q = Engine.sample(S, t1); ctx.lineTo(fx(q.t, q.R, q.W), fy(q.t, q.R, q.W)); }
+        ctx.stroke();
+      }
+      function dot(ctx, x, y, r, fill) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.setLineDash([]); ctx.stroke();
+      }
+      function diamond(ctx, x, y, r) {
+        ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
+        ctx.fillStyle = C.amber; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.setLineDash([]); ctx.stroke();
+      }
+      function legendHTML(items) {
+        return items.map(i => {
+          const sw = i.kind === 'dia' ? '<i class="sw dia"></i>' : i.kind === 'dot' ? '<i class="sw dot"></i>'
+            : `<i class="sw ${i.dash ? 'dash' : ''}" style="border-top-color:${i.c}"></i>`;
+          return `<span>${sw}${i.t}</span>`;
+        }).join('');
+      }
+
+      /* Chart 1: populations over time */
+      const hover1 = { x: null };
+      function drawTime() {
+        const { ctx, w, h } = prep($('#c1'));
+        const S = Sim.driver, E = Sim.data.euler, cmp = Sim.method === 'compare';
+        const fr = plotFrame(ctx, w, h, Sim.params.T, Math.max(S.max, cmp ? E.max : 0) * 1.05, 'individuals', 't (time units)');
+        drawTime.fr = fr;
+        const fx = t => fr.X(t);
+        if (cmp) {
+          ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
+          ctx.strokeStyle = C.prey; trace(ctx, E, 0, Sim.t, fx, (t, R) => fr.Y(R));
+          ctx.strokeStyle = C.pred; trace(ctx, E, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
+          ctx.setLineDash([]);
+        }
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = C.prey; trace(ctx, S, 0, Sim.t, fx, (t, R) => fr.Y(R));
+        ctx.strokeStyle = C.pred; trace(ctx, S, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
+        const q = Engine.sample(S, Sim.t);
+        dot(ctx, fr.X(q.t), fr.Y(q.R), 4, C.prey); dot(ctx, fr.X(q.t), fr.Y(q.W), 4, C.pred);
+        if (hover1.x !== null && Sim.t > 0) {
+          const th = clamp(fr.invX(hover1.x), 0, Sim.t), x = Math.round(fr.X(th)) + .5;
+          const a = Engine.sample(S, th), b = Engine.sample(E, th);
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(x, fr.m.t); ctx.lineTo(x, fr.m.t + fr.ph); ctx.stroke(); ctx.setLineDash([]);
+          dot(ctx, x, fr.Y(a.R), 4, C.prey); dot(ctx, x, fr.Y(a.W), 4, C.pred);
+          const lines = ['t = ' + a.t.toFixed(2), 'R = ' + a.R.toFixed(1), 'W = ' + a.W.toFixed(1)];
+          if (cmp) lines.push('R Euler = ' + b.R.toFixed(1), 'W Euler = ' + b.W.toFixed(1));
+          ctx.font = MONO;
+          const bw = Math.max.apply(null, lines.map(s => ctx.measureText(s).width)) + 16, bh = lines.length * 17 + 8;
+          let bx = x + 12; if (bx + bw > w - 4) bx = x - 12 - bw;
+          const by = fr.m.t + 6;
+          ctx.fillStyle = C.cream; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(bx + .5, by + .5, bw - 1, bh - 1);
+          ctx.fillStyle = C.ink; ctx.textAlign = 'left';
+          lines.forEach((s, i) => ctx.fillText(s, bx + 8, by + 18 + i * 17));
+        }
+      }
+
+      /* Chart 2: phase portrait */
+      function drawPhase() {
+        const { ctx, w, h } = prep($('#c2'));
+        const S = Sim.driver, E = Sim.data.euler, cmp = Sim.method === 'compare', eq = Sim.an.eq;
+        const xmax = Math.max(S.maxR, cmp ? E.maxR : 0, eq.R) * 1.05, ymax = Math.max(S.maxW, cmp ? E.maxW : 0, eq.W) * 1.05;
+        const fr = plotFrame(ctx, w, h, xmax, Math.max(ymax, 1), 'W (wolves)', 'R (rabbits)');
+        const fx = (t, R) => fr.X(R), fy = (t, R, W) => fr.Y(W);
+        ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.strokeStyle = '#8FAACB';
+        trace(ctx, S, 0, S.T, fx, fy);
+        ctx.setLineDash([]);
+        if (cmp) { ctx.setLineDash([6, 4]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; trace(ctx, E, 0, Sim.t, fx, fy); ctx.setLineDash([]); }
+        ctx.strokeStyle = C.acc; ctx.lineWidth = 1.8; trace(ctx, S, 0, Sim.t, fx, fy);
+        const win = Math.min(Sim.t, Sim.an.period * 0.3);
+        ctx.strokeStyle = C.blue; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        trace(ctx, S, Sim.t - win, Sim.t, fx, fy); ctx.lineCap = 'butt';
+        // start marker
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(fr.X(S.R[0]) - 3.5, fr.Y(S.W[0]) - 3.5, 7, 7);
+        // equilibrium marker with label
+        const ex = fr.X(eq.R), ey = fr.Y(eq.W);
+        diamond(ctx, ex, ey, 6);
+        ctx.font = MONO; ctx.fillStyle = C.ink; ctx.textAlign = 'left';
+        const lab = '(' + eq.R.toFixed(1) + ', ' + eq.W.toFixed(1) + ')';
+        const lw = ctx.measureText(lab).width;
+        ctx.fillText(lab, Math.min(ex + 10, w - lw - 4), Math.max(ey - 10, fr.m.t + 12));
+        const q = Engine.sample(S, Sim.t);
+        dot(ctx, fr.X(q.R), fr.Y(q.W), 5.5, C.acc);
+      }
+
+      /* Chart 3: Euler against RK4 */
+      function drawCompare() {
+        const { ctx, w, h } = prep($('#c3'));
+        const E = Sim.data.euler, K4 = Sim.data.rk4;
+        const fr = plotFrame(ctx, w, h, Sim.params.T, Math.max(E.max, K4.max) * 1.05, 'individuals', 't (time units)');
+        const fx = t => fr.X(t);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = C.prey; trace(ctx, K4, 0, Sim.t, fx, (t, R) => fr.Y(R));
+        ctx.strokeStyle = C.pred; trace(ctx, K4, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
+        ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+        ctx.strokeStyle = '#17653A'; trace(ctx, E, 0, Sim.t, fx, (t, R) => fr.Y(R));
+        ctx.strokeStyle = '#9A2B1A'; trace(ctx, E, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
+        ctx.setLineDash([]);
+        const a = Engine.sample(K4, Sim.t), b = Engine.sample(E, Sim.t);
+        $('#gap').textContent = 'ΔR = ' + f(Math.abs(a.R - b.R), 1) + ', ΔW = ' + f(Math.abs(a.W - b.W), 1);
+      }
+      function drawCharts() { drawTime(); drawPhase(); drawCompare(); }
+
+      function setLegends() {
+        const cmp = Sim.method === 'compare';
+        const nm = Sim.method === 'euler' ? 'Euler' : 'RK4';
+        const l1 = [{ c: C.prey, t: 'Rabbits R' }, { c: C.pred, t: 'Wolves W' }];
+        if (cmp) l1.push({ c: C.prey, dash: 1, t: 'R, Euler' }, { c: C.pred, dash: 1, t: 'W, Euler' });
+        $('#lg1').innerHTML = legendHTML(l1);
+        const l2 = [{ c: C.acc, t: 'Orbit, ' + nm }];
+        if (cmp) l2.push({ c: C.ink, dash: 1, t: 'Orbit, Euler' });
+        l2.push({ kind: 'dia', t: 'Equilibrium' }, { kind: 'dot', t: 'Now' });
+        $('#lg2').innerHTML = legendHTML(l2);
+        $('#lg3').innerHTML = legendHTML([{ c: C.prey, t: 'R, RK4' }, { c: C.pred, t: 'W, RK4' }, { c: '#17653A', dash: 1, t: 'R, Euler' }, { c: '#9A2B1A', dash: 1, t: 'W, Euler' }]);
+      }
+
+      /* ==========================================================================
+         UI: number tickers (values ease to new numbers)
+         ========================================================================== */
+      class Ticker {
+        constructor(el, fmt) { this.el = el; this.fmt = fmt; this.cur = null; this.tgt = null; this.raf = 0; }
+        set(v) {
+          if (v === null) { this.cur = this.tgt = null; this.el.textContent = this.fmt(null); return; }
+          if (this.tgt && this.tgt.length === v.length && this.tgt.every((x, i) => Math.abs(x - v[i]) < 1e-9)) return;
+          this.tgt = v.slice();
+          if (!this.cur || REDUCED) { this.cur = v.slice(); this.el.textContent = this.fmt(this.cur); return; }
+          this.from = this.cur.slice(); this.t0 = performance.now();
+          if (!this.raf) this.raf = requestAnimationFrame(this.loop.bind(this));
+        }
+        loop(now) {
+          const k = clamp((now - this.t0) / 450, 0, 1), e = easeOut(k);
+          this.cur = this.from.map((a, i) => lerp(a, this.tgt[i], e));
+          this.el.textContent = this.fmt(this.cur);
+          this.raf = k < 1 ? requestAnimationFrame(this.loop.bind(this)) : 0;
+        }
+      }
+      const eigFmt = (n) => v => {
+        if (!v) return '–';
+        const im = Math.abs(v[1]) < 1e-6 ? '' : ' ' + (v[1] < 0 ? '−' : '+') + ' ' + f(Math.abs(v[1]), 3) + 'i';
+        return 'λ' + n + ' = ' + f(v[0], 3) + im;
+      };
+      const tk = {
+        eq: new Ticker($('#an-eq'), v => v ? '(' + f(v[0], 1) + ', ' + f(v[1], 1) + ')' : '–'),
+        l1: new Ticker($('#an-l1'), eigFmt('₁')),
+        l2: new Ticker($('#an-l2'), eigFmt('₂')),
+        tp: new Ticker($('#an-tp'), v => v ? f(v[0], 2) : '–'),
+        mp: new Ticker($('#an-mp'), v => v ? f(v[0], 2) : '–')
+      };
+      const KIND = {
+        center: ['Center', 'Orbits are closed: both populations cycle forever with constant amplitude.'],
+        focus: ['Stable focus', 'The populations spiral in toward the equilibrium. Food limits the cycles.'],
+        node: ['Stable node', 'The populations settle on the equilibrium without oscillating.'],
+        unstable: ['Unstable', 'Small deviations grow. The populations move away from the equilibrium.'],
+        saddle: ['Unstable (saddle)', 'No coexistence point exists. Wolves die out and rabbits settle at K.']
+      };
+      // First integral of the classic model: H = δR − γ ln R + βW − α ln W (constant on every orbit when K = 0).
+      const Hfun = (p, R, W) => (R > 0 && W > 0) ? p.delta * R - p.gamma * Math.log(R) + p.beta * W - p.alpha * Math.log(W) : NaN;
+      function hDrift(S, p, t) {
+        const a = Engine.sample(S, 0), b = Engine.sample(S, t), h0 = Hfun(p, a.R, a.W), h1 = Hfun(p, b.R, b.W);
+        return (h1 - h0) / Math.abs(h0) * 100;
+      }
+      const fmtDrift = v => !isFinite(v) ? '–' : Math.abs(v) < 5e-5 ? '≈ 0 %' : (v > 0 ? '+' : '') + f(v, Math.abs(v) < 0.01 ? 4 : 2) + ' %';
+      function updateAnalysis() {
+        const an = Sim.an;
+        if (Sim.params.K > 0) {
+          $('#an-h1').textContent = 'n/a'; $('#an-h2').textContent = '';
+          $('#an-hs').textContent = 'H is conserved only when K = 0';
+        } else {
+          $('#an-h1').textContent = 'Euler ' + fmtDrift(hDrift(Sim.data.euler, Sim.params, Sim.t));
+          $('#an-h2').textContent = 'RK4 ' + fmtDrift(hDrift(Sim.data.rk4, Sim.params, Sim.t));
+          $('#an-hs').textContent = 'Relative change of H since t = 0';
+        }
+        tk.eq.set([an.eq.R, an.eq.W]);
+        tk.l1.set([an.eig[0].re, an.eig[0].im]);
+        tk.l2.set([an.eig[1].re, an.eig[1].im]);
+        tk.tp.set([an.period]);
+        $('#an-class').textContent = KIND[an.kind][0];
+        const mp = Engine.measuredPeriod(Sim.driver, Sim.t);
+        tk.mp.set(mp === null ? null : [mp]);
+        $('#an-mps').textContent = mp === null ? 'Needs two peaks of R(t)' : f((mp - an.period) / an.period * 100, 1) + ' % from theory';
+        $('#an-text').textContent = KIND[an.kind][1];
+        $('#an-src').textContent = 'solver: ' + (Sim.method === 'euler' ? 'Euler' : Sim.method === 'rk4' ? 'RK4' : 'RK4 (driving), Euler (overlay)');
+      }
+
+      /* ==========================================================================
+         UI: tooltips
+         ========================================================================== */
+      const tipEl = $('#tip');
+      function showTip(key, scope) {
+        const t = TIPS[key]; if (!t) return;
+        tipEl.innerHTML = '<b>' + t[0] + '</b>' + t[1];
+        const r = scope.getBoundingClientRect(), a = (scope.querySelector('.lbl') || scope).getBoundingClientRect();
+        const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+        let top = r.top - th - 8;
+        if (top < 76) top = r.bottom + 8;
+        tipEl.style.left = clamp(a.left, 8, window.innerWidth - tw - 8) + 'px';
+        tipEl.style.top = top + 'px';
+        tipEl.classList.add('show');
+      }
+      const hideTip = () => tipEl.classList.remove('show');
+      function bindTip(anchor, scope, key) {
+        anchor.addEventListener('pointerenter', () => showTip(key, scope));
+        anchor.addEventListener('pointerleave', hideTip);
+        scope.addEventListener('focusin', () => showTip(key, scope));
+        scope.addEventListener('focusout', hideTip);
+      }
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+      window.addEventListener('scroll', hideTip, { passive: true });
+
+      /* ==========================================================================
+         UI: setup page
+         ========================================================================== */
+      const fixed = (v, k) => (+v).toFixed(FIELDS[k].dec);
+      function buildRows() {
+        $$('[data-fields]').forEach(box => {
+          box.dataset.fields.split(',').forEach(k => {
+            const d = FIELDS[k], row = document.createElement('div');
+            row.className = 'row';
+            row.innerHTML =
+              '<label class="lbl" id="lb-' + k + '" for="in-' + k + '"><span class="sym">' + d.sym + '</span><span class="nm">' + d.name + (d.hint ? ' <small>(' + d.hint + ')</small>' : '') + '</span></label>' +
+              '<input class="rng" type="range" id="rg-' + k + '" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '" aria-labelledby="lb-' + k + '">' +
+              '<input class="num" type="number" id="in-' + k + '" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '" inputmode="decimal">';
+            box.appendChild(row);
+            bindTip($('.lbl', row), row, k);
+            const rg = $('.rng', row), nm = $('.num', row);
+            rg.addEventListener('input', () => { state.p[k] = +rg.value; nm.value = fixed(rg.value, k); markCustom(); schedulePreview(); });
+            nm.addEventListener('input', () => {
+              const v = parseFloat(nm.value);
+              if (isFinite(v)) { state.p[k] = clamp(v, d.min, d.max); rg.value = state.p[k]; markCustom(); schedulePreview(); }
+            });
+            nm.addEventListener('change', () => { if (!isFinite(parseFloat(nm.value))) state.p[k] = clamp(state.p[k], d.min, d.max); nm.value = fixed(state.p[k], k); rg.value = state.p[k]; });
+          });
+        });
+        bindTip($('#lb-method'), $('#method-scope'), 'method');
+      }
+      function syncFields() {
+        Object.keys(FIELDS).forEach(k => {
+          $('#rg-' + k).value = state.p[k];
+          const nm = $('#in-' + k);
+          if (document.activeElement !== nm) nm.value = fixed(state.p[k], k);
+        });
+      }
+      function syncMethodUI() {
+        $$('input[name="method"]').forEach(r => { r.checked = r.value === state.method; });
+        $('#method-note').textContent = METHOD_NOTES[state.method];
+      }
+      function markCustom() {
+        if (state.preset !== 'custom') { state.preset = 'custom'; $('#preset').value = 'custom'; $('#preset-note').textContent = 'Values edited by hand.'; }
+      }
+      let tweenRaf = 0;
+      function loadPreset(id) {
+        const P = PRESETS[id]; if (!P) return;
+        state.preset = id; $('#preset').value = id; $('#preset-note').textContent = P.note;
+        state.method = P.method; syncMethodUI();
+        const from = Object.assign({}, state.p), to = P.p, t0 = performance.now();
+        cancelAnimationFrame(tweenRaf);
+        const stepFn = now => {
+          const k = REDUCED ? 1 : clamp((now - t0) / 600, 0, 1), e = easeInOut(k);
+          Object.keys(to).forEach(key => { state.p[key] = k >= 1 ? to[key] : lerp(from[key], to[key], e); });
+          syncFields(); schedulePreview();
+          if (k < 1) tweenRaf = requestAnimationFrame(stepFn);
+        };
+        tweenRaf = requestAnimationFrame(stepFn);
+      }
+      let pvPending = false;
+      function schedulePreview() { if (pvPending) return; pvPending = true; requestAnimationFrame(() => { pvPending = false; drawPreview(); }); }
+      function drawPreview() {
+        const cv = $('#pv'); if (!cv.offsetParent) return;
+        const p = state.p, { ctx, w, h } = prep(cv);
+        const rk = Engine.run('rk4', p), eu = state.method !== 'rk4' ? Engine.run('euler', p) : null;
+        const main = state.method === 'euler' ? eu : rk, an = Engine.analysis(p);
+        const xmax = Math.max(rk.maxR, eu ? eu.maxR : 0, an.eq.R) * 1.05, ymax = Math.max(rk.maxW, eu ? eu.maxW : 0, an.eq.W, 1) * 1.05;
+        const fr = plotFrame(ctx, w, h, xmax, ymax, 'W (wolves)', 'R (rabbits)');
+        const fx = (t, R) => fr.X(R), fy = (t, R, W) => fr.Y(W);
+        if (state.method === 'compare') { ctx.setLineDash([6, 4]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; trace(ctx, eu, 0, eu.T, fx, fy); ctx.setLineDash([]); }
+        ctx.strokeStyle = C.acc; ctx.lineWidth = 2; trace(ctx, main, 0, main.T, fx, fy);
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(fr.X(p.R0) - 3.5, fr.Y(p.W0) - 3.5, 7, 7);
+        diamond(ctx, fr.X(an.eq.R), fr.Y(an.eq.W), 6);
+        $('#pv-read').innerHTML = '<span>E = (' + f(an.eq.R, 1) + ', ' + f(an.eq.W, 1) + ')</span><span>period ' + f(an.period, 2) + '</span><span>' + Math.round(p.T / p.dt) + ' steps</span><span>start □  E ◇</span>';
+        const ex = [];
+        if (main.ext.R !== null) ex.push('rabbits fall below one individual at t = ' + f(main.ext.R, 1));
+        if (main.ext.W !== null) ex.push('wolves fall below one individual at t = ' + f(main.ext.W, 1));
+        const note = $('#pv-note');
+        note.hidden = !ex.length;
+        if (ex.length) note.textContent = 'Extinction in this run: ' + ex.join('; ') + '.';
+      }
+
+      /* ==========================================================================
+         UI: page switching with plotter wipe
+         ========================================================================== */
+      let curView = 'setup', switching = false;
+      function applyView(name) {
+        curView = name;
+        $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+        $$('.tab').forEach(t => { if (t.dataset.view === name) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+        hideTip();
+        if (name === 'lab') Lab.enter(); else Lab.leave();
+        if (name === 'setup') schedulePreview();
+        if (typeof How !== 'undefined') How.setActive(name === 'how');
+        window.scrollTo(0, 0);
+      }
+      async function go(name, opts) {
+        if (switching || (name === curView && !(opts && opts.force))) return;
+        switching = true;
+        const w = $('#wipe');
+        const ease = 'cubic-bezier(.65,0,.35,1)';
+        if (!REDUCED && w.animate) {
+          w.getAnimations().forEach(a => a.cancel());
+          w.hidden = false;
+          await w.animate([{ transform: 'translateX(-102%)' }, { transform: 'translateX(0)' }], { duration: 380, easing: ease, fill: 'forwards' }).finished;
+          applyView(name);
+          await w.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(102%)' }], { duration: 380, easing: ease, fill: 'forwards' }).finished;
+          w.getAnimations().forEach(a => a.cancel());
+          w.hidden = true;
+        } else applyView(name);
+        switching = false;
+      }
+
+      /* ==========================================================================
+         UI: laboratory
+         ========================================================================== */
+      const Lab = {
+        active: false, dirty: true, last: 0, stepRun: 0, shownExt: '',
+        enter(force) {
+          const sig = JSON.stringify([state.p, state.method]);
+          if (force || sig !== Sim.sig) {
+            Sim.build(state.p, state.method);
+            setLegends();
+            if (typeof Arena !== 'undefined') Arena.reset(Sim.params.R0, Sim.params.W0);
+            Sim.playing = true; this.stepRun = 0;
+          }
+          this.active = true; this.dirty = true; this.last = performance.now();
+          if (typeof Arena !== 'undefined') Arena.resizeNow();
+          syncButtons();
+          cancelAnimationFrame(this.raf);
+          this.raf = requestAnimationFrame(labTick);
+        },
+        leave() { this.active = false; }
+      };
+      function syncButtons() {
+        $('#btnPlay').setAttribute('aria-pressed', String(Sim.playing));
+        $('#btnPause').setAttribute('aria-pressed', String(!Sim.playing));
+        $$('#speedGrp button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.speed === Sim.speed)));
+      }
+      function updateHud(cur) {
+        $('#hud-t').textContent = Sim.t.toFixed(2);
+        $('#hud-r').textContent = cur.R.toFixed(1);
+        $('#hud-w').textContent = cur.W.toFixed(1);
+        $('#tlFill').style.width = (Sim.t / Sim.params.T * 100) + '%';
+        $('#tlText').textContent = 't ' + Sim.t.toFixed(1) + ' / ' + Sim.params.T;
+        // Extinction notice (appears when playback reaches the event)
+        const S = Sim.driver, msgs = [];
+        if (S.ext.R !== null && Sim.t >= S.ext.R) msgs.push('Rabbits fall below one individual at t = ' + S.ext.R.toFixed(1) + '.');
+        if (S.ext.W !== null && Sim.t >= S.ext.W) msgs.push('Wolves fall below one individual at t = ' + S.ext.W.toFixed(1) + '.');
+        const key = msgs.join('|'), n = $('#notice');
+        if (key !== Lab.shownExt) {
+          Lab.shownExt = key;
+          n.hidden = !msgs.length;
+          n.innerHTML = msgs.length ? '<b>Extinction.</b> ' + msgs.join(' ') + ' Below 0.5 individuals the population is counted as lost.' : '';
+        }
+      }
+      function labTick(now) {
+        if (!Lab.active) return;
+        Lab.raf = requestAnimationFrame(labTick);
+        const dt = clamp((now - Lab.last) / 1000, 0, 0.05); Lab.last = now;
+        const T = Sim.params.T;
+        if (Sim.playing) {
+          Sim.t = Math.min(T, Sim.t + dt * Sim.speed * TIME_PER_SEC); Lab.dirty = true;
+          if (Sim.t >= T) { Sim.playing = false; Lab.stepRun = 1.5; syncButtons(); }
+        }
+        const run = Sim.playing || Lab.stepRun > 0;
+        if (!Sim.playing) Lab.stepRun = Math.max(0, Lab.stepRun - dt);
+        const cur = Engine.sample(Sim.driver, Sim.t);
+        if (typeof Arena !== 'undefined') Arena.frame(dt, cur.R, cur.W, run);
+        if (Lab.dirty) { drawCharts(); updateHud(cur); updateAnalysis(); Lab.dirty = false; }
+      }
+      function labReset() {
+        Sim.t = 0; Sim.playing = false; Lab.stepRun = 0; Lab.dirty = true;
+        if (typeof Arena !== 'undefined') Arena.reset(Sim.params.R0, Sim.params.W0);
+        syncButtons();
+      }
+      function bindLab() {
+        $('#btnPlay').onclick = () => {
+          if (Sim.t >= Sim.params.T) labReset();
+          Sim.playing = true; syncButtons();
+        };
+        $('#btnPause').onclick = () => { Sim.playing = false; syncButtons(); };
+        $('#btnStep').onclick = () => {
+          Sim.playing = false;
+          const inc = Math.max(0.25, Sim.driver.h);
+          Sim.t = Math.min(Sim.params.T, Sim.t + inc); Lab.stepRun = 1.0; Lab.dirty = true; syncButtons();
+        };
+        $('#btnReset').onclick = labReset;
+        $('#btnBack').onclick = () => go('setup');
+        $$('#speedGrp button').forEach(b => b.onclick = () => { Sim.speed = +b.dataset.speed; syncButtons(); });
+        // Chart 1 crosshair
+        const c1 = $('#c1');
+        const mv = e => { const r = c1.getBoundingClientRect(); hover1.x = e.clientX - r.left; Lab.dirty = true; };
+        c1.addEventListener('pointermove', mv);
+        c1.addEventListener('pointerdown', mv);
+        c1.addEventListener('pointerleave', () => { hover1.x = null; Lab.dirty = true; });
+      }
+
+      /* ==========================================================================
+         Renderer: the 2D ecosystem (survey plot with steering agents)
+         --------------------------------------------------------------------------
+         World units: x runs 0..1000 across the plot, y uses the same scale.
+         Agent counts follow the ODE: n = round(R), round(W), capped at 400.
+         ========================================================================== */
+      const Arena = (function () {
+        const CAP = 400;
+        const WATER = 0.37, L1 = 0.47, L2 = 0.58;            // height thresholds for water / mid / high ground
+        const WW = 1000;
+        // Speeds in world units per second
+        const R_WANDER = 16, R_FLEE = 78, R_VIS = 95, W_PATROL = 24, W_CASUAL = 62, W_DOOM = 105, W_VIS = 120, CATCH = 7;
+        const MARK_LIFE = 3.2, RING_LIFE = 0.9;
+
+        let cv, ctx, layer = null, tipEl = null;
+        let Wc = 0, Hc = 0, dpr = 1, ox = 38, oy = 24, pw = 0, ph = 0, s = 1, WH = 600, gs = 1;
+        let rabbits = [], wolves = [], marks = [], rings = [];
+        let time = 0, dirty = true, mouse = null, hoverA = null, rt = 0;
+
+        /* ---------- Terrain: seeded value noise ---------- */
+        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        const LAT = new Float32Array(65536);
+        (function () { const r = mulberry32(20240607); for (let i = 0; i < 65536; i++) LAT[i] = r(); })();
+        const lat = (x, y) => LAT[((y & 255) << 8) | (x & 255)];
+        function vnoise(x, y) {
+          const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+          const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+          const a = lat(xi, yi), b = lat(xi + 1, yi), c = lat(xi, yi + 1), d = lat(xi + 1, yi + 1);
+          return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+        }
+        function height(x, y) {
+          const nx = x / 1000, ny = y / 1000;
+          return vnoise(nx * 3.4 + 11.3, ny * 3.4 + 5.7) * 0.58 + vnoise(nx * 7.7 + 2.1, ny * 7.7 + 9.4) * 0.28 + vnoise(nx * 17 + 5, ny * 17 + 1) * 0.14;
+        }
+        const pack = (r, g, b) => (0xFF000000 | (b << 16) | (g << 8) | r) >>> 0;
+        const BAND_COL = [pack(0x9C, 0xC9, 0xE3), pack(0xBF, 0xDD, 0xA8), pack(0xA9, 0xCE, 0x92), pack(0x8F, 0xBF, 0x7A)];
+        const LINE_COL = pack(0x5E, 0x8F, 0x4E);
+
+        /* ---------- Build static layer: terrain, texture, border ticks, compass, scale bar ---------- */
+        function build(w, h) {
+          Wc = w; Hc = h; dpr = Math.min(2, window.devicePixelRatio || 1);
+          ox = 38; oy = 24; pw = Wc - ox - 24; ph = Hc - oy - 24; s = pw / WW; WH = ph / s;
+          gs = Math.max(0.85, Math.min(1.5, s / 1.1));
+          cv.width = Wc * dpr; cv.height = Hc * dpr;
+          const rs = Math.min(dpr, Math.sqrt(2.2e6 / (pw * ph)));
+          const iw = Math.max(1, Math.round(pw * rs)), ih = Math.max(1, Math.round(ph * rs));
+          const band = new Uint8Array(iw * ih);
+          for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) {
+            const hh = height(x / rs / s, y / rs / s);
+            band[y * iw + x] = hh < WATER ? 0 : hh < L1 ? 1 : hh < L2 ? 2 : 3;
+          }
+          const tmp = document.createElement('canvas'); tmp.width = iw; tmp.height = ih;
+          const tc = tmp.getContext('2d'), img = tc.createImageData(iw, ih), d32 = new Uint32Array(img.data.buffer);
+          const lw = Math.max(1, Math.round(rs));
+          for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) {
+            const i = y * iw + x, b = band[i];
+            const bx = x + lw < iw ? band[i + lw] : b, by = y + lw < ih ? band[i + lw * iw] : b;
+            d32[i] = (bx !== b || by !== b) ? LINE_COL : BAND_COL[b];
+          }
+          tc.putImageData(img, 0, 0);
+          // Vegetation texture: small grass tufts on land
+          tc.setTransform(rs, 0, 0, rs, 0, 0);
+          const rnd = mulberry32(99), n = Math.round(pw * ph / 850);
+          tc.strokeStyle = '#5E8F4E'; tc.lineWidth = 1; tc.globalAlpha = 0.6;
+          tc.beginPath();
+          for (let i = 0; i < n; i++) {
+            const x = rnd() * pw, y = rnd() * ph;
+            if (height(x / s, y / s) < WATER + 0.03) continue;
+            tc.moveTo(x, y); tc.lineTo(x - 2, y - 3); tc.moveTo(x, y); tc.lineTo(x, y - 4); tc.moveTo(x, y); tc.lineTo(x + 2, y - 3);
+          }
+          tc.stroke();
+          // Compose layer
+          layer = document.createElement('canvas'); layer.width = Wc * dpr; layer.height = Hc * dpr;
+          const L = layer.getContext('2d'); L.scale(dpr, dpr);
+          L.fillStyle = '#FFF4D6'; L.fillRect(0, 0, Wc, Hc);
+          L.imageSmoothingEnabled = true;
+          L.drawImage(tmp, ox, oy, pw, ph);
+          L.strokeStyle = C.ink; L.lineWidth = 2; L.strokeRect(ox, oy, pw, ph);
+          // Border ticks and coordinate labels (world units)
+          L.font = MONO; L.fillStyle = C.ink; L.lineWidth = 1; L.beginPath();
+          const lab = s < 0.6 ? 200 : 100;
+          L.textAlign = 'center';
+          for (let xw = 0; xw <= WW; xw += 20) {
+            const x = Math.round(ox + xw * s) + .5, len = xw % 100 === 0 ? 8 : xw % 50 === 0 ? 6 : 3;
+            L.moveTo(x, oy); L.lineTo(x, oy - len); L.moveTo(x, oy + ph); L.lineTo(x, oy + ph + len);
+            if (xw % lab === 0) L.fillText(String(xw), x, oy - 11);
+          }
+          L.textAlign = 'right';
+          for (let yw = 0; yw <= WH; yw += 20) {
+            const y = Math.round(oy + yw * s) + .5, len = yw % 100 === 0 ? 8 : yw % 50 === 0 ? 6 : 3;
+            L.moveTo(ox, y); L.lineTo(ox - len, y); L.moveTo(ox + pw, y); L.lineTo(ox + pw + len, y);
+            if (yw % lab === 0) L.fillText(String(yw), ox - 11, y + 4);
+          }
+          L.stroke();
+          // Compass rose
+          const cx = ox + pw - 46, cy = oy + 58, cr = 26;
+          L.fillStyle = '#FFF4D6'; L.strokeStyle = C.ink; L.lineWidth = 2;
+          L.fillRect(cx - cr - 8, cy - cr - 22, cr * 2 + 16, cr * 2 + 32); L.strokeRect(cx - cr - 8, cy - cr - 22, cr * 2 + 16, cr * 2 + 32);
+          L.lineWidth = 1.5; L.beginPath(); L.arc(cx, cy, cr, 0, Math.PI * 2); L.stroke();
+          L.beginPath(); L.moveTo(cx - cr, cy); L.lineTo(cx + cr, cy); L.moveTo(cx, cy + cr); L.lineTo(cx, cy - cr + 4); L.stroke();
+          L.fillStyle = C.ink; L.beginPath(); L.moveTo(cx, cy - cr + 1); L.lineTo(cx + 6, cy); L.lineTo(cx - 6, cy); L.closePath(); L.fill();
+          L.font = '700 13px "JetBrains Mono", monospace'; L.textAlign = 'center'; L.fillText('N', cx, cy - cr - 6);
+          // Scale bar (100 world units = 100 m)
+          const bl = 100 * s, bx = ox + 22, by = oy + ph - 18;
+          L.fillStyle = '#FFF4D6'; L.fillRect(bx - 10, by - 28, bl + 62, 42); L.strokeRect(bx - 10, by - 28, bl + 62, 42);
+          L.fillStyle = C.ink; L.fillRect(bx, by - 4, bl / 2, 7); L.fillStyle = '#FFF4D6'; L.fillRect(bx + bl / 2, by - 4, bl / 2, 7);
+          L.lineWidth = 1.5; L.strokeRect(bx, by - 4, bl, 7);
+          L.fillStyle = C.ink; L.font = MONO; L.textAlign = 'center';
+          L.fillText('0', bx, by - 11); L.fillText('50', bx + bl / 2, by - 11); L.textAlign = 'left'; L.fillText('100 m', bx + bl + 6, by + 4);
+          // keep agents inside the new world
+          rabbits.concat(wolves).forEach(a => { a.x = Math.min(a.x, WW - 5); a.y = Math.min(a.y, WH - 5); });
+          dirty = true;
+        }
+        function ensure() {
+          if (!cv) return false;
+          const r = cv.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+          if (w < 120 || h < 120) return false;
+          if (!layer || w !== Wc || h !== Hc) build(w, h);
+          return true;
+        }
+
+        /* ---------- Agents ---------- */
+        function randPos() {
+          for (let i = 0; i < 14; i++) {
+            const x = 40 + Math.random() * (WW - 80), y = 40 + Math.random() * Math.max(10, WH - 80);
+            if (height(x, y) > WATER + 0.03) return [x, y];
+          }
+          return [WW / 2, WH / 2];
+        }
+        function mkRabbit(x, y) { return { k: 'r', x: x, y: y, vx: 0, vy: 0, h: Math.random() * 6.283, wa: 0, state: 'wandering', timer: Math.random() * 4, doomed: null, dying: false, fade: 1, dead: false }; }
+        function mkWolf(x, y) { return { k: 'w', x: x, y: y, vx: 0, vy: 0, h: Math.random() * 6.283, state: 'patrolling', timer: 0, cd: Math.random() * 3, wp: null, target: null, casual: null, huntT: 0, dying: false, fade: 1, dead: false }; }
+        function spawn(kind, near, ring) {
+          let x, y;
+          if (near) { x = near.x + (Math.random() - .5) * 50; y = near.y + (Math.random() - .5) * 50; } else { const p = randPos(); x = p[0]; y = p[1]; }
+          x = Math.max(10, Math.min(WW - 10, x)); y = Math.max(10, Math.min(WH - 10, y));
+          if (height(x, y) < WATER) { const p = randPos(); x = p[0]; y = p[1]; }
+          (kind === 'r' ? rabbits : wolves).push(kind === 'r' ? mkRabbit(x, y) : mkWolf(x, y));
+          if (ring && !REDUCED) rings.push({ x: x, y: y, t: time, k: kind });
+        }
+        function reset(R0, W0) {
+          if (!ensure()) return;
+          rabbits = []; wolves = []; marks = []; rings = []; time = 0; hoverA = null;
+          const nr = Math.min(CAP, Math.round(R0)), nw = Math.min(CAP, Math.round(W0));
+          for (let i = 0; i < nr; i++) spawn('r', null, false);
+          for (let i = 0; i < nw; i++) spawn('w', null, false);
+          dirty = true;
+        }
+
+        // Environment force: soft walls and water avoidance. Result in ex, ey.
+        let ex = 0, ey = 0;
+        function env(a) {
+          ex = 0; ey = 0; const m = 40;
+          if (a.x < m) ex += (m - a.x) / m; else if (a.x > WW - m) ex -= (a.x - (WW - m)) / m;
+          if (a.y < m) ey += (m - a.y) / m; else if (a.y > WH - m) ey -= (a.y - (WH - m)) / m;
+          const hx = a.x + Math.cos(a.h) * 18, hy = a.y + Math.sin(a.h) * 18;
+          if (height(hx, hy) < WATER + 0.01 || height(a.x, a.y) < WATER + 0.01) {
+            const e = 6, gx = height(a.x + e, a.y) - height(a.x - e, a.y), gy = height(a.x, a.y + e) - height(a.x, a.y - e), gl = Math.hypot(gx, gy) || 1;
+            ex += gx / gl * 2.4; ey += gy / gl * 2.4;
+          }
+        }
+        // Applies a desired direction (ux, uy) and speed with smoothing, then moves the agent.
+        function move(a, ux, uy, speed, dt, accel) {
+          env(a);
+          ux += ex * 1.8; uy += ey * 1.8;
+          const l = Math.hypot(ux, uy);
+          if (l > 1e-4) { if (speed === 0 && Math.hypot(ex, ey) > 0.05) speed = 12; ux /= l; uy /= l; } else { ux = 0; uy = 0; speed = 0; }
+          const k = Math.min(1, accel * dt);
+          a.vx += (ux * speed - a.vx) * k; a.vy += (uy * speed - a.vy) * k;
+          a.x += a.vx * dt; a.y += a.vy * dt;
+          a.x = Math.max(2, Math.min(WW - 2, a.x)); a.y = Math.max(2, Math.min(WH - 2, a.y));
+          if (Math.hypot(a.vx, a.vy) > 2.5) {
+            let d = Math.atan2(a.vy, a.vx) - a.h;
+            while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832;
+            a.h += d * Math.min(1, 9 * dt);
+          }
+        }
+
+        // Spatial hash for rabbit flocking
+        let grid = new Map();
+        const cellOf = (x, y) => Math.floor(x / 60) * 1000 + Math.floor(y / 60);
+        function buildGrid() { grid.clear(); for (const r of rabbits) { const k = cellOf(r.x, r.y); const c = grid.get(k); if (c) c.push(r); else grid.set(k, [r]); } }
+
+        function updateRabbit(r, dt) {
+          if (r.dying) { r.fade -= dt / 0.7; r.vx *= 0.9; r.vy *= 0.9; if (r.fade <= 0) r.dead = true; return; }
+          r.timer -= dt;
+          let fx = 0, fy = 0, threat = 0;
+          for (let i = 0; i < wolves.length; i++) {
+            const w = wolves[i]; if (w.dying) continue;
+            const dx = r.x - w.x, dy = r.y - w.y, d2 = dx * dx + dy * dy;
+            if (d2 < R_VIS * R_VIS) { const d = Math.sqrt(d2) + 0.01, wt = 1.2 - d / R_VIS; fx += dx / d * wt; fy += dy / d * wt; threat++; }
+          }
+          let ux = 0, uy = 0, speed = 0, accel = 3;
+          if (threat || r.doomed) {
+            r.state = 'fleeing';
+            const l = Math.hypot(fx, fy);
+            if (l > 1e-4) { ux = fx / l; uy = fy / l; } else { ux = Math.cos(r.h); uy = Math.sin(r.h); }
+            speed = R_FLEE * (r.doomed ? 0.72 : 1); accel = 6;
+          } else if (r.state === 'grazing') {
+            if (r.timer <= 0) { r.state = 'wandering'; r.timer = 2 + Math.random() * 4; }
+          } else {
+            if (r.state === 'fleeing') { r.state = 'wandering'; r.timer = 1 + Math.random() * 2; }
+            r.wa += (Math.random() - .5) * 3.2 * dt; r.wa *= 1 - 0.6 * dt;
+            const a = r.h + r.wa; ux = Math.cos(a); uy = Math.sin(a);
+            // loose flocking: cohesion + separation from rabbits in neighbouring cells
+            let cx = 0, cy = 0, cn = 0, sx = 0, sy = 0;
+            const gx = Math.floor(r.x / 60), gy = Math.floor(r.y / 60);
+            for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+              const c = grid.get((gx + i) * 1000 + gy + j); if (!c) continue;
+              for (let q = 0; q < c.length; q++) {
+                const o = c[q]; if (o === r) continue;
+                const dx = o.x - r.x, dy = o.y - r.y, d2 = dx * dx + dy * dy;
+                if (d2 < 3600) { cx += dx; cy += dy; cn++; if (d2 < 196) { sx -= dx; sy -= dy; } }
+              }
+            }
+            if (cn) { const l = Math.hypot(cx, cy) || 1; ux += cx / l * 0.35; uy += cy / l * 0.35; }
+            ux += sx * 0.05; uy += sy * 0.05;
+            speed = R_WANDER;
+            if (r.timer <= 0) { r.state = 'grazing'; r.timer = 1.5 + Math.random() * 3.5; }
+          }
+          move(r, ux, uy, speed, dt, accel);
+        }
+
+        function catchRabbit(w, r) {
+          r.dead = true; r.doomed = null;
+          marks.push({ x: r.x, y: r.y, t: time });
+          w.target = null; w.casual = null; w.state = 'resting'; w.timer = 2.5; w.cd = 3; w.vx *= 0.2; w.vy *= 0.2;
+        }
+        function updateWolf(w, dt) {
+          if (w.dying) {
+            w.state = 'dying'; w.fade -= dt / 1.8; const k = Math.exp(-2.5 * dt); w.vx *= k; w.vy *= k; w.x += w.vx * dt; w.y += w.vy * dt;
+            if (w.fade <= 0) w.dead = true; return;
+          }
+          let ux = 0, uy = 0, speed = W_PATROL, accel = 3;
+          const tg = w.target;
+          if (tg && !tg.dead) {
+            // assigned pursuit: the ODE says this rabbit is lost
+            w.state = 'hunting'; w.huntT += dt;
+            const dx = tg.x + tg.vx * 0.25 - w.x, dy = tg.y + tg.vy * 0.25 - w.y, d = Math.hypot(dx, dy) || 1;
+            ux = dx / d; uy = dy / d; speed = W_DOOM; accel = 6;
+            if (Math.hypot(tg.x - w.x, tg.y - w.y) < CATCH || w.huntT > 3.6) { catchRabbit(w, tg); return; }
+          } else {
+            if (tg) { w.target = null; w.state = 'patrolling'; }
+            if (w.state === 'hunting') {
+              const c = w.casual;
+              if (!c || c.dead || c.dying || c.doomed) { w.state = 'resting'; w.timer = 2; w.casual = null; }
+              else {
+                const dx = c.x - w.x, dy = c.y - w.y, d = Math.hypot(dx, dy) || 1;
+                ux = dx / d; uy = dy / d; speed = W_CASUAL; accel = 5; w.timer -= dt;
+                if (w.timer <= 0 || d > W_VIS * 1.4) { w.state = 'resting'; w.timer = 2 + Math.random() * 3; w.casual = null; }
+              }
+            } else if (w.state === 'resting') {
+              speed = 6; w.timer -= dt; ux = Math.cos(w.h); uy = Math.sin(w.h);
+              if (w.timer <= 0) w.state = 'patrolling';
+            } else {
+              w.state = 'patrolling';
+              if (!w.wp || Math.hypot(w.wp[0] - w.x, w.wp[1] - w.y) < 30) w.wp = randPos();
+              const dx = w.wp[0] - w.x, dy = w.wp[1] - w.y, d = Math.hypot(dx, dy) || 1;
+              ux = dx / d; uy = dy / d;
+              w.cd -= dt;
+              if (w.cd <= 0) {
+                w.cd = 0.6;
+                let best = null, bd = W_VIS * W_VIS;
+                for (let i = 0; i < rabbits.length; i++) { const r = rabbits[i]; if (r.dying || r.doomed) continue; const q = (r.x - w.x) * (r.x - w.x) + (r.y - w.y) * (r.y - w.y); if (q < bd) { bd = q; best = r; } }
+                if (best) { w.casual = best; w.state = 'hunting'; w.timer = 2.4; }
+              }
+            }
+            if (wolves.length < 120) {
+              let sx = 0, sy = 0;
+              for (let i = 0; i < wolves.length; i++) { const o = wolves[i]; if (o === w) continue; const dx = w.x - o.x, dy = w.y - o.y, d2 = dx * dx + dy * dy; if (d2 < 2500 && d2 > 0.01) { sx += dx / d2 * 40; sy += dy / d2 * 40; } }
+              ux += sx; uy += sy;
+            }
+          }
+          move(w, ux, uy, speed, dt, accel);
+        }
+
+        /* ---------- Population reconciliation: agent counts follow the ODE ---------- */
+        function assignHunt() {
+          let best = null, bw = null, bd = 1e18;
+          for (let i = 0; i < wolves.length; i++) {
+            const w = wolves[i]; if (w.dying || w.dead || w.target) continue;
+            for (let j = 0; j < rabbits.length; j++) {
+              const r = rabbits[j]; if (r.dying || r.doomed || r.dead) continue;
+              const d = (w.x - r.x) * (w.x - r.x) + (w.y - r.y) * (w.y - r.y);
+              if (d < bd) { bd = d; best = r; bw = w; }
+            }
+          }
+          if (best) { best.doomed = bw; bw.target = best; bw.huntT = 0; bw.casual = null; bw.state = 'hunting'; return; }
+          // No free wolf: the rabbit is lost anyway and fades out where it stands.
+          const pool = rabbits.filter(r => !r.dying && !r.doomed && !r.dead);
+          if (!pool.length) return;
+          const r = pool[(Math.random() * pool.length) | 0];
+          r.dying = true; r.fade = 1; marks.push({ x: r.x, y: r.y, t: time });
+        }
+        function reconcile(R, W) {
+          const tR = Math.min(CAP, Math.round(R)), tW = Math.min(CAP, Math.round(W));
+          let liveR = 0, liveW = 0;
+          for (const r of rabbits) if (!r.dying && !r.doomed && !r.dead) liveR++;
+          for (const w of wolves) if (!w.dying && !w.dead) liveW++;
+          const gR = (Math.abs(R - liveR) < 0.65 && R < CAP) ? liveR : tR;
+          const gW = (Math.abs(W - liveW) < 0.65 && W < CAP) ? liveW : tW;
+          if (liveR > gR) { let n = Math.min(liveR - gR, 4); while (n-- > 0) assignHunt(); }
+          else if (liveR < gR) {
+            let n = Math.min(gR - liveR, 3);
+            while (n-- > 0) { const alive = rabbits.filter(r => !r.dying && !r.dead); spawn('r', alive.length ? alive[(Math.random() * alive.length) | 0] : null, true); }
+          }
+          if (liveW > gW) {
+            let n = Math.min(liveW - gW, 2);
+            while (n-- > 0) {
+              const pool = wolves.filter(w => !w.dying && !w.dead);
+              const idle = pool.filter(w => !w.target), from = idle.length ? idle : pool;
+              if (!from.length) break;
+              const w = from[(Math.random() * from.length) | 0];
+              w.dying = true; w.fade = 1; if (w.target) { w.target.doomed = null; w.target = null; }
+            }
+          } else if (liveW < gW) {
+            let n = Math.min(gW - liveW, 2);
+            while (n-- > 0) { const alive = wolves.filter(w => !w.dying && !w.dead); spawn('w', alive.length ? alive[(Math.random() * alive.length) | 0] : null, true); }
+          }
+        }
+
+        /* ---------- Frame ---------- */
+        function stateOf(a) { return a.k === 'r' ? (a.dying ? 'caught' : a.state) : a.state; }
+        function updateHover() {
+          let best = null;
+          if (mouse) {
+            let bd = 15 * 15;
+            const test = a => { if (a.dead) return; const px = ox + a.x * s, py = oy + a.y * s, d = (px - mouse.x) * (px - mouse.x) + (py - mouse.y) * (py - mouse.y); if (d < bd) { bd = d; best = a; } };
+            rabbits.forEach(test); wolves.forEach(test);
+          }
+          if (best !== hoverA) { hoverA = best; dirty = true; }
+          if (best) {
+            tipEl.hidden = false;
+            tipEl.textContent = (best.k === 'r' ? 'Rabbit · ' : 'Wolf · ') + stateOf(best);
+            tipEl.style.left = (ox + best.x * s) + 'px'; tipEl.style.top = (oy + best.y * s) + 'px';
+          } else tipEl.hidden = true;
+        }
+        function frame(dt, R, W, run) {
+          if (!layer && !ensure()) return;
+          if (run) {
+            const ds = dt * Math.max(0.6, Math.min(2, 0.6 + 0.4 * Sim.speed));
+            time += ds;
+            reconcile(R, W);
+            buildGrid();
+            for (let i = 0; i < rabbits.length; i++) updateRabbit(rabbits[i], ds);
+            for (let i = 0; i < wolves.length; i++) updateWolf(wolves[i], ds);
+            if (rabbits.some(a => a.dead)) rabbits = rabbits.filter(a => !a.dead);
+            if (wolves.some(a => a.dead)) wolves = wolves.filter(a => !a.dead);
+            marks = marks.filter(m => time - m.t < MARK_LIFE);
+            rings = rings.filter(g => time - g.t < RING_LIFE);
+            dirty = true;
+          }
+          updateHover();
+          if (dirty) { draw(); dirty = false; }
+        }
+
+        /* ---------- Drawing ---------- */
+        function drawRabbit(r) {
+          ctx.save(); ctx.translate(ox + r.x * s, oy + r.y * s); ctx.rotate(r.h);
+          ctx.globalAlpha = Math.max(0, r.fade);
+          ctx.scale(gs * (r.state === 'grazing' ? 0.88 : 1), gs);
+          ctx.beginPath(); ctx.moveTo(5, 0); ctx.quadraticCurveTo(1, -3.4, -4.2, -1); ctx.lineTo(-4.2, 1); ctx.quadraticCurveTo(1, 3.4, 5, 0);
+          ctx.fillStyle = C.prey; ctx.fill(); ctx.lineWidth = 1 / gs; ctx.strokeStyle = C.ink; ctx.stroke();
+          ctx.restore();
+          if (r.doomed && !r.dying) {
+            ctx.beginPath(); ctx.arc(ox + r.x * s, oy + r.y * s, 9 * gs, 0, 6.2832); ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.strokeStyle = C.pred; ctx.stroke(); ctx.setLineDash([]);
+          }
+        }
+        function drawWolf(w) {
+          ctx.save(); ctx.translate(ox + w.x * s, oy + w.y * s); ctx.rotate(w.h);
+          ctx.globalAlpha = Math.max(0, w.fade); ctx.scale(gs, gs);
+          ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, -5.2); ctx.lineTo(-2.6, 0); ctx.lineTo(-6, 5.2); ctx.closePath();
+          ctx.fillStyle = C.pred; ctx.fill(); ctx.lineWidth = 1 / gs; ctx.strokeStyle = C.ink; ctx.stroke();
+          ctx.restore();
+        }
+        function draw() {
+          ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(layer, 0, 0);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, pw, ph); ctx.clip();
+          // catch marks (small cross that fades)
+          for (const m of marks) {
+            const a = 1 - (time - m.t) / MARK_LIFE, x = ox + m.x * s, y = oy + m.y * s;
+            ctx.globalAlpha = Math.max(0, a); ctx.strokeStyle = '#7A2A1E'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
+          }
+          // birth rings (thin, expanding)
+          for (const g of rings) {
+            const k = (time - g.t) / RING_LIFE;
+            ctx.globalAlpha = 1 - k; ctx.strokeStyle = g.k === 'r' ? '#14683A' : '#9A2B1A'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(ox + g.x * s, oy + g.y * s, 3 + easeOut(k) * 20 * gs, 0, 6.2832); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          for (let i = 0; i < rabbits.length; i++) drawRabbit(rabbits[i]);
+          for (let i = 0; i < wolves.length; i++) drawWolf(wolves[i]);
+          ctx.globalAlpha = 1;
+          if (hoverA) {
+            ctx.beginPath(); ctx.arc(ox + hoverA.x * s, oy + hoverA.y * s, 12, 0, 6.2832);
+            ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.setLineDash([3, 2]); ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.restore();
+        }
+
+        function init(canvas) {
+          cv = canvas; ctx = cv.getContext('2d'); tipEl = $('#agentTip');
+          cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; dirty = true; });
+          cv.addEventListener('pointerleave', () => { mouse = null; dirty = true; });
+        }
+        function resize() { clearTimeout(rt); rt = setTimeout(() => { if (ensure()) dirty = true; }, 120); }
+        function resizeNow() { if (ensure()) dirty = true; }
+        return { init: init, reset: reset, frame: frame, resize: resize, resizeNow: resizeNow };
+      })();
+      /* ==========================================================================
+         Splash: grid draws in, text appears, a pen plots closed orbits once
+         ========================================================================== */
+      const Splash = (function () {
+        let el, gcv, pcv, raf = 0, done = false, gridP = 0, penP = -1, orbits = [];
+        const CELL = 24;
+
+        // One closed orbit per start value, integrated with RK4 and cut after one full turn.
+        function computeOrbits() {
+          orbits = [38, 52, 68, 86].map(r0 => {
+            const S = Engine.run('rk4', Object.assign({}, base, { R0: r0, W0: 10, dt: 0.02, T: 16 }));
+            const pts = []; let acc = 0, prev = 0;
+            for (let i = 0; i <= S.n; i++) {
+              const a = Math.atan2((S.W[i] - 10) / 10, (S.R[i] - 25) / 25);
+              if (i > 0) { let d = a - prev; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; acc += d; }
+              prev = a; pts.push(S.R[i], S.W[i]);
+              if (acc >= 2 * Math.PI) break;
+            }
+            pts.push(S.R[0], S.W[0]);                 // close the loop exactly
+            return pts;
+          });
+        }
+        function drawGrid(p) {
+          const { ctx, w, h } = prep(gcv);
+          const nx = Math.ceil(w / CELL), ny = Math.ceil(h / CELL);
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= nx; i++) {
+            const loc = clamp(p * 1.7 - (i / nx) * 0.7, 0, 1); if (loc <= 0) continue;
+            ctx.strokeStyle = i % 5 === 0 ? '#9FC0AB' : '#B7D1BF';
+            ctx.beginPath(); ctx.moveTo(i * CELL + .5, 0); ctx.lineTo(i * CELL + .5, h * loc); ctx.stroke();
+          }
+          for (let j = 0; j <= ny; j++) {
+            const loc = clamp(p * 1.7 - (j / ny) * 0.7, 0, 1); if (loc <= 0) continue;
+            ctx.strokeStyle = j % 5 === 0 ? '#9FC0AB' : '#B7D1BF';
+            ctx.beginPath(); ctx.moveTo(0, j * CELL + .5); ctx.lineTo(w * loc, j * CELL + .5); ctx.stroke();
+          }
+        }
+        function renderPlot(prog) {
+          const { ctx, w, h } = prep(pcv);
+          if (prog < 0) return;
+          const fr = plotFrame(ctx, w, h, 100, 40, 'W (wolves)', 'R (rabbits)', null);
+          ctx.font = MONO; ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText('Phase portrait (R, W)', w - fr.m.r, 14);
+          ctx.lineWidth = 1.8; ctx.strokeStyle = C.acc; ctx.lineJoin = 'round'; ctx.setLineDash([]);
+          const n = orbits.length; let pen = null;
+          for (let k = 0; k < n; k++) {
+            const local = clamp(prog * n - k, 0, 1); if (local <= 0) break;
+            const pts = orbits[k], cnt = Math.max(1, Math.floor(local * (pts.length / 2 - 1)));
+            ctx.beginPath(); ctx.moveTo(fr.X(pts[0]), fr.Y(pts[1]));
+            for (let i = 1; i <= cnt; i++) ctx.lineTo(fr.X(pts[2 * i]), fr.Y(pts[2 * i + 1]));
+            ctx.stroke();
+            if (local < 1) pen = [fr.X(pts[2 * cnt]), fr.Y(pts[2 * cnt + 1])];
+          }
+          diamond(ctx, fr.X(25), fr.Y(10), 6);
+          ctx.textAlign = 'left'; ctx.fillStyle = C.ink; ctx.fillText('(25, 10)', fr.X(25) + 10, fr.Y(10) + 22);
+          if (pen) {
+            ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pen[0], pen[1]); ctx.lineTo(pen[0] + 14, pen[1] - 22); ctx.stroke();
+            dot(ctx, pen[0], pen[1], 3.5, C.amber);
+          }
+        }
+        function redraw() { drawGrid(gridP); renderPlot(penP); }
+        function start() {
+          if (REDUCED) { gridP = 1; penP = 1; el.classList.add('go'); redraw(); return; }
+          const t0 = performance.now(); let gridDone = false;
+          const loop = now => {
+            const e = now - t0;
+            if (e < 1100) { gridP = easeOut(e / 1100); drawGrid(gridP); }
+            else {
+              if (!gridDone) { gridP = 1; drawGrid(1); gridDone = true; el.classList.add('go'); }
+              penP = e < 1600 ? 0 : clamp((e - 1600) / 7200, 0, 1);
+              renderPlot(penP);
+            }
+            if (!(gridDone && penP >= 1)) raf = requestAnimationFrame(loop);
+          };
+          raf = requestAnimationFrame(loop);
+        }
+        async function dismiss() {
+          if (done) return; done = true; cancelAnimationFrame(raf);
+          if (!REDUCED && el.animate) {
+            await el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(102%)' }], { duration: 760, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished;
+          }
+          el.hidden = true; document.body.classList.remove('splash-on');
+          $$('header.topbar,main,footer.sheet-foot').forEach(n => { n.inert = false; });
+          window.removeEventListener('resize', onResize);
+          const t = $('.tab[aria-current="page"]'); if (t) t.focus();
+          schedulePreview();
+        }
+        function onResize() { redraw(); }
+        function init() {
+          el = $('#splash'); gcv = $('#spGrid'); pcv = $('#spPlot');
+          document.body.classList.add('splash-on');
+          $$('header.topbar,main,footer.sheet-foot').forEach(n => { n.inert = true; });
+          computeOrbits();
+          $('#spOk').addEventListener('click', dismiss);
+          window.addEventListener('resize', onResize);
+          $('#spOk').focus();
+          start();
+        }
+        return { init: init };
+      })();
+
+      /* ==========================================================================
+         How it works: six stages, each drawing follows the scroll position
+         ========================================================================== */
+      const How = (function () {
+        const P = o => Object.assign({}, base, { dt: 0.02 }, o);
+        const EQ = Engine.equilibrium(base);          // (25, 10) for the report's parameters
+        const KCOL = ['#2563A8', '#2E9E5B', '#B7791F', '#D6452F'];
+        const ORDER = ['growth', 'pred', 'feed', 'death'];
+        const TERMS = {
+          growth: ['Growth', 'αR(1 − R/K)', 'Rabbits multiply at rate α. The factor (1 − R/K) slows growth near the food limit K. With K = 0 the factor is dropped.'],
+          pred: ['Predation', '− βRW', 'Catches are proportional to the number of meetings, R·W. β is the share of meetings that end in a catch.'],
+          feed: ['Feeding', 'δRW', 'Each catch becomes wolf growth. δ converts catches into new wolves.'],
+          death: ['Death', '− γW', 'With no food, wolves die off at rate γ.']
+        };
+        const STAGES = [
+          {
+            id: 'st1', nav: 'Intuition', title: 'Ecological intuition', tint: ['#FFF4D6', '#D9C58C'], canvas: true,
+            alt: 'Rabbit and wolf populations rising and falling in turn over one cycle.',
+            text: '<p>Rabbits multiply when wolves are few. More rabbits feed more wolves. More wolves catch more rabbits. Rabbits fall, wolves go hungry, and the cycle starts again.</p>',
+            extra: '<ol class="cycle"><li data-ph="0"><b>1</b>Rabbits rise: few wolves.</li><li data-ph="1"><b>2</b>Wolves rise: plenty of food.</li><li data-ph="2"><b>3</b>Rabbits fall: many catches.</li><li data-ph="3"><b>4</b>Wolves fall: little food.</li></ol>',
+            cap: 'One predator–prey cycle. Scroll to advance time.'
+          },
+          {
+            id: 'st2', nav: 'Equations', title: 'The equations', tint: ['#FFF0C9', '#D5BE80'], canvas: false,
+            text: '<p>Two rates of change, four terms. Hover or focus a term to see what it does. Without hovering, the terms light up in turn as you scroll.</p>',
+            figHTML: '<div class="eqs">' +
+              '<div class="eq-line"><span class="frac"><span>dR</span><span>dt</span></span><span class="op">=</span><span class="term" tabindex="0" data-term="growth" data-label="growth">αR(1 − R/K)</span><span class="op">−</span><span class="term" tabindex="0" data-term="pred" data-label="predation">βRW</span></div>' +
+              '<div class="eq-line"><span class="frac"><span>dW</span><span>dt</span></span><span class="op">=</span><span class="term" tabindex="0" data-term="feed" data-label="feeding">δRW</span><span class="op">−</span><span class="term" tabindex="0" data-term="death" data-label="death">γW</span></div>' +
+              '</div><div class="term-box" id="termBox" aria-live="polite"></div>',
+            cap: 'The Lotka–Volterra model with an optional food limit K.'
+          },
+          {
+            id: 'st3', nav: 'Why solve numerically', title: 'Why numerical solving', tint: ['#FFF8E3', '#DECF9F'], canvas: true,
+            alt: 'Animated loop: rabbits feed wolves and wolves eat rabbits through the shared term R times W, then a step-by-step solution along time.',
+            text: '<p>The product R·W sits in both equations. Rabbits depend on wolves and wolves depend on rabbits, so neither equation can be solved alone: the loop has no first move.</p><p>There is no simple formula for R(t) and W(t). So the computer walks through time in small steps Δt: from (R<sub>n</sub>, W<sub>n</sub>) it computes (R<sub>n+1</sub>, W<sub>n+1</sub>), again and again.</p>',
+            cap: 'The shared term RW closes a loop between R and W. The solver breaks it with small time steps.'
+          },
+          {
+            id: 'st4', nav: 'Euler', title: 'Euler’s method', tint: ['#FCEFD0', '#D6C085'], canvas: true,
+            alt: 'Euler steps along tangent lines, with the error to the exact curve growing at each step.',
+            text: '<p>Take the slope at the current point, move a step h along the tangent, repeat. Each step ignores the curvature, so the error adds up and the orbit drifts outward.</p>',
+            formula: 'R<sub>n+1</sub> = R<sub>n</sub> + h · f(R<sub>n</sub>, W<sub>n</sub>)',
+            cap: 'Euler steps (black) against the exact curve (blue). Red bars are the error.'
+          },
+          {
+            id: 'st5', nav: 'RK4', title: 'RK4', tint: ['#FFF2CE', '#D9C382'], canvas: true,
+            alt: 'Four slopes k1 to k4 appear inside each step, merge into one weighted middle line and vanish; the next step continues from the end of that line.',
+            text: '<p>Measure the slope four times per step: at the start, twice at the midpoint, and at the end. Blend them with weights 1, 2, 2, 1 into one middle line.</p><p>The four slopes then vanish and only the middle line stays. The next step starts from its end, and the curve is completed step by step.</p>',
+            formula: '<span class="rk-eq-line" style="--d:.15s"><b style="color:#2563A8">k<sub>1</sub></b> = f(y<sub>n</sub>)</span>' +
+              '<span class="rk-eq-line" style="--d:.75s"><b style="color:#2E9E5B">k<sub>2</sub></b> = f(y<sub>n</sub> + h/2 · k<sub>1</sub>)</span>' +
+              '<span class="rk-eq-line" style="--d:1.35s"><b style="color:#B7791F">k<sub>3</sub></b> = f(y<sub>n</sub> + h/2 · k<sub>2</sub>)</span>' +
+              '<span class="rk-eq-line" style="--d:1.95s"><b style="color:#D6452F">k<sub>4</sub></b> = f(y<sub>n</sub> + h · k<sub>3</sub>)</span>' +
+              '<span class="rk-eq-line" style="--d:2.55s"><b>y<sub>n+1</sub></b> = y<sub>n</sub> + h/6 · (k<sub>1</sub> + 2k<sub>2</sub> + 2k<sub>3</sub> + k<sub>4</sub>)</span>',
+            cap: 'RK4 on R(t), h = 1.5, four steps. In each step k₁–k₄ appear, merge into one middle line, then vanish. Slopes shown are the R components.'
+          },
+          {
+            id: 'st6', nav: 'Equilibrium', title: 'Equilibrium and eigenvalues', tint: ['#FFF4D6', '#D9C58C'], canvas: true,
+            alt: 'An orbit circling the equilibrium point, with the two eigenvalues on the imaginary axis.',
+            text: '<p>At E = (γ/δ, α/β) both rates are zero. Near E the model behaves like a linear system with eigenvalues λ = ± i√(αγ).</p><p>They are purely imaginary, so orbits close and the period is 2π/√(αγ). A food limit K adds a negative real part, and the orbit spirals in.</p>',
+            formula: 'λ = ± i√(αγ)<br>T = 2π / √(αγ)',
+            cap: 'Orbits around E. Inset: the eigenvalues in the complex plane.'
+          }
+        ];
+
+        let data = null, stages = [], active = false, ticking = false, root, terms = [], box, userTerm = null, shown = '', p2 = 0, cycleItems = [], navLinks = [];
+
+        function stageHTML(s, i) {
+          const fig = s.canvas ? '<canvas class="how-canvas" data-i="' + i + '" role="img" aria-label="' + s.alt + '"></canvas>' : s.figHTML;
+          return '<article class="stage" id="' + s.id + '" data-i="' + i + '"><div class="stage-inner">' +
+            '<section class="panel st-text" style="--tint:' + s.tint[0] + ';--shade:' + s.tint[1] + '"><div class="panel-h">Stage ' + (i + 1) + ' of 6</div><div class="panel-b">' +
+            '<h3 class="st-title"><span class="seq">' + (i + 1) + '</span>' + s.title + '</h3>' + s.text + (s.formula ? '<div class="formula">' + s.formula + '</div>' : '') + '</div></section>' +
+            '<figure class="panel st-fig" style="--tint:#E6F0FA;--shade:#9DB6D4;--bd:#1F4E8C">' + fig + (s.extra || '') + '<figcaption><b>Fig. ' + (i + 4) + ' –</b> ' + s.cap + '</figcaption></figure>' +
+            '</div></article>';
+        }
+
+        /* ---- Stage drawings. Each receives scroll progress p in [0, 1]. ---- */
+
+        // 1. One cycle: both curves are drawn up to time p·T, and the current phase is highlighted.
+        function drawCycle(ctx, w, h, p) {
+          const S = data.cycle, tt = p * S.T * 0.985;
+          const fr = plotFrame(ctx, w, h, S.T, S.max * 1.1, 'individuals', 't (time units)');
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = C.prey; trace(ctx, S, 0, tt, t => fr.X(t), (t, R) => fr.Y(R));
+          ctx.strokeStyle = C.pred; trace(ctx, S, 0, tt, t => fr.X(t), (t, R, W) => fr.Y(W));
+          const q = Engine.sample(S, tt), x = Math.round(fr.X(tt)) + .5;
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, fr.m.t); ctx.lineTo(x, fr.m.t + fr.ph); ctx.stroke(); ctx.setLineDash([]);
+          dot(ctx, fr.X(tt), fr.Y(q.R), 5, C.prey); dot(ctx, fr.X(tt), fr.Y(q.W), 5, C.pred);
+          ctx.font = MONO; ctx.textAlign = 'left';
+          ctx.fillStyle = '#14683A'; ctx.fillText('R rabbits', fr.m.l + 10, fr.m.t + 16);
+          ctx.fillStyle = '#9A2B1A'; ctx.fillText('W wolves', fr.m.l + 100, fr.m.t + 16);
+          const ph = q.R < EQ.R ? (q.W < EQ.W ? 0 : 3) : (q.W < EQ.W ? 1 : 2);
+          cycleItems.forEach((li, i) => li.classList.toggle('on', i === ph));
+        }
+
+        // 2. Equation terms highlight in turn (hover or focus overrides).
+        function showTerm(key) {
+          if (key === shown || !box) return; shown = key;
+          terms.forEach(t => t.classList.toggle('on', t.dataset.term === key));
+          const T = TERMS[key];
+          box.innerHTML = '<span class="tx">' + T[1] + '</span><b>' + T[0] + '.</b> ' + T[2];
+        }
+        const autoKey = () => ORDER[Math.min(3, Math.floor(p2 * 4))];
+        function drawTerms(p) { p2 = p; if (!userTerm) showTerm(autoKey()); }
+
+        // 3. Why numerical solving. Top: the R <-> W loop through the shared term RW (animated, runs in real time).
+        //    Bottom (scroll): "no formula" stamp, then the step-by-step solution along time.
+        const bez = (a, c, b, t) => { const m = 1 - t; return [m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]]; };
+        function arrow(ctx, x, y, ang, col) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11, -6); ctx.lineTo(-11, 6); ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+        function drawLink(ctx, w, h, p) {
+          const tm = REDUCED ? 1.4 : performance.now() / 1000;
+          const small = w < 470, fs = small ? 11.5 : 13, SANS = '"Atkinson Hyperlegible", sans-serif';
+          const ty0 = 8, ty1 = Math.round(h * 0.5), rn = small ? 20 : 24, pad = 20;
+          const amp = clamp((ty1 - ty0 - 2 * pad - 2 * rn) / 2, 12, 38);
+          const cy = ty0 + pad + amp + rn, xR = w * (small ? 0.16 : 0.2), xW = w * (small ? 0.84 : 0.8), xm = w / 2;
+          const yU = cy - rn * 0.87, yL = cy + rn * 0.87;
+          const up = { a: [xR + rn * 0.5, yU], c: [xm, yU - 2 * amp], b: [xW - rn * 0.5, yU] };   // R -> W : rabbits feed wolves
+          const lo = { a: [xW - rn * 0.5, yL], c: [xm, yL + 2 * amp], b: [xR + rn * 0.5, yL] };   // W -> R : wolves eat rabbits
+          const GR = '#14683A', RD = '#9A2B1A';
+          // arcs
+          [[up, GR], [lo, RD]].forEach(it => {
+            const A = it[0]; ctx.strokeStyle = it[1]; ctx.lineWidth = 2.4; ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(A.a[0], A.a[1]); ctx.quadraticCurveTo(A.c[0], A.c[1], A.b[0], A.b[1]); ctx.stroke();
+            const e = bez(A.a, A.c, A.b, 1), e0 = bez(A.a, A.c, A.b, 0.96);
+            arrow(ctx, e[0], e[1], Math.atan2(e[1] - e0[1], e[0] - e0[0]), it[1]);
+          });
+          // dotted links from the shared term to both arcs
+          const pkU = yU - amp, pkL = yL + amp, ring = 26 + 3 * Math.sin(tm * 3);
+          ctx.setLineDash([3, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = C.ink;
+          ctx.beginPath(); ctx.moveTo(xm, cy - ring); ctx.lineTo(xm, pkU + 2); ctx.moveTo(xm, cy + ring); ctx.lineTo(xm, pkL - 2); ctx.stroke(); ctx.setLineDash([]);
+          // shared term R·W
+          ctx.beginPath(); ctx.arc(xm, cy, 24, 0, 6.2832); ctx.fillStyle = C.cream; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.pred; ctx.stroke();
+          ctx.globalAlpha = 0.35 + 0.25 * Math.sin(tm * 3); ctx.beginPath(); ctx.arc(xm, cy, ring, 0, 6.2832); ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+          ctx.font = '700 17px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.fillText('R·W', xm, cy + 6);
+          // nodes R and W (they breathe in opposition)
+          const rr = rn * (1 + 0.07 * Math.sin(tm * 1.8)), rw = rn * (1 + 0.07 * Math.sin(tm * 1.8 + Math.PI));
+          [[xR, rr, '#CFEBD8', C.prey, 'R'], [xW, rw, '#F6D2CB', C.pred, 'W']].forEach(n => {
+            ctx.beginPath(); ctx.arc(n[0], cy, n[1], 0, 6.2832); ctx.fillStyle = n[2]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = n[3]; ctx.stroke();
+            ctx.font = '700 20px "JetBrains Mono", monospace'; ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.fillText(n[4], n[0], cy + 7);
+          });
+          ctx.font = '600 ' + fs + 'px ' + SANS;
+          ctx.fillStyle = GR; ctx.textAlign = 'right'; ctx.fillText('rabbits', xR - rn - 6, cy + 4);
+          ctx.fillStyle = RD; ctx.textAlign = 'left'; ctx.fillText('wolves', xW + rn + 6, cy + 4);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = GR; ctx.fillText(small ? 'rabbits feed wolves (+δRW)' : 'more rabbits feed more wolves (+δRW)', xm, pkU - 8);
+          ctx.fillStyle = RD; ctx.fillText(small ? 'wolves eat rabbits (−βRW)' : 'more wolves eat more rabbits (−βRW)', xm, pkL + 17);
+          // pulses travelling around the loop
+          [[up, C.prey], [lo, C.pred]].forEach(it => {
+            for (let k = 0; k < 3; k++) {
+              const u = (tm * 0.3 + k / 3) % 1, q = bez(it[0].a, it[0].c, it[0].b, u);
+              ctx.globalAlpha = Math.min(1, Math.min(u, 1 - u) * 6); dot(ctx, q[0], q[1], 5, it[1]);
+            }
+          });
+          ctx.globalAlpha = 1;
+
+          // ---- bottom half ----
+          const b0 = ty1 + 8, x0 = Math.max(46, w * 0.08), x1 = w - Math.max(18, w * 0.05);
+          // act 2: no closed formula
+          const a2 = clamp((p - 0.16) * 7, 0, 1) * (1 - clamp((p - 0.5) * 9, 0, 1));
+          if (a2 > 0) {
+            ctx.globalAlpha = a2; ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = '600 ' + (fs + 1) + 'px ' + SANS;
+            ctx.fillText(small ? 'R needs W. W needs R.' : 'To find R(t) we need W(t). To find W(t) we need R(t).', xm, b0 + 16);
+            const bw = small ? 100 : 132, bh = 38, by = b0 + 30, gap = 26;
+            [['R(t) = ?', xm - gap / 2 - bw / 2, C.prey], ['W(t) = ?', xm + gap / 2 + bw / 2, C.pred]].forEach(bx => {
+              ctx.fillStyle = C.cream; ctx.fillRect(bx[1] - bw / 2, by, bw, bh); ctx.lineWidth = 2.5; ctx.strokeStyle = bx[2]; ctx.strokeRect(bx[1] - bw / 2, by, bw, bh);
+              ctx.font = '700 17px "JetBrains Mono", monospace'; ctx.fillStyle = C.ink; ctx.fillText(bx[0], bx[1], by + 25);
+            });
+            const cr = easeOut(clamp((p - 0.3) * 6, 0, 1));
+            if (cr > 0) {
+              ctx.save(); ctx.translate(xm, by + bh + 26); ctx.rotate(-0.04); ctx.scale(0.6 + 0.4 * cr, 0.6 + 0.4 * cr);
+              const tw = small ? 210 : 250; ctx.lineWidth = 3; ctx.strokeStyle = C.red; ctx.strokeRect(-tw / 2, -15, tw, 30);
+              ctx.fillStyle = C.red; ctx.font = '700 ' + (small ? 13 : 15) + 'px "JetBrains Mono", monospace'; ctx.fillText('NO SIMPLE FORMULA', 0, 6); ctx.restore();
+            }
+            ctx.globalAlpha = 1;
+          }
+          // act 3: one small step at a time
+          const a3 = clamp((p - 0.5) * 8, 0, 1);
+          if (a3 > 0) {
+            const L = data.ladder, n = L.n, y0 = b0 + 46, y1 = h - 28;
+            const q = clamp((p - 0.54) / 0.42, 0, 1), pos = q * n, m = Math.min(n, Math.floor(pos + 1e-9)), part = m >= n ? 0 : pos - m;
+            const ym = Math.max(L.maxR, L.maxW) * 1.12, X = i => x0 + (x1 - x0) * i / n, Yv = v => y1 - (y1 - y0) * v / ym;
+            ctx.globalAlpha = a3; ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = '600 ' + (fs + 1) + 'px ' + SANS;
+            ctx.fillText(small ? 'So we walk through time in small steps Δt' : 'So the computer walks through time, one small step Δt at a time', xm, b0 + 12);
+            ctx.strokeStyle = C.blue; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x0, y0 - 4); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+            for (let i = 0; i <= n; i++) {
+              const x = Math.round(X(i)) + .5; ctx.strokeStyle = C.blue; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1 + 4); ctx.stroke();
+              if (i <= m) { ctx.setLineDash([2, 4]); ctx.strokeStyle = '#8FAACB'; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, Yv(Math.max(L.R[i], L.W[i]))); ctx.stroke(); ctx.setLineDash([]); }
+            }
+            [[L.R, C.prey], [L.W, C.pred]].forEach(sr => {
+              ctx.strokeStyle = sr[1]; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(X(0), Yv(sr[0][0]));
+              for (let i = 1; i <= m; i++) ctx.lineTo(X(i), Yv(sr[0][i]));
+              if (m < n) ctx.lineTo(lerp(X(m), X(m + 1), part), Yv(lerp(sr[0][m], sr[0][m + 1], part)));
+              ctx.stroke();
+              ctx.fillStyle = sr[1]; for (let i = 0; i <= m; i++) ctx.fillRect(X(i) - 3, Yv(sr[0][i]) - 3, 6, 6);
+            });
+            // bracket and label for the current step Δt
+            const xa = X(Math.min(m, n - 1)), xb = X(Math.min(m, n - 1) + 1), yb = y1 + 12;
+            ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xa, yb - 4); ctx.lineTo(xa, yb); ctx.lineTo(xb, yb); ctx.lineTo(xb, yb - 4); ctx.stroke();
+            ctx.font = '700 ' + fs + 'px "JetBrains Mono", monospace'; ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.fillText('Δt', (xa + xb) / 2, yb + 13);
+            if (m < n) { const ph = 5 + 2 * Math.sin(tm * 6); ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(m), Yv(L.R[m]), ph, 0, 6.2832); ctx.stroke(); }
+            ctx.textAlign = 'right'; ctx.fillStyle = GR; ctx.fillText('R', x0 - 8, Yv(L.R[0]) + 4); ctx.fillStyle = RD; ctx.fillText('W', x0 - 8, Yv(L.W[0]) + 4);
+            ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.fillText('n = ' + m + '   (R, W) = (' + f(L.R[m], 1) + ', ' + f(L.W[m], 1) + ')', xm, b0 + 30);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // 4. Euler: tangent, step, error accumulating against the exact curve.
+        function drawEuler(ctx, w, h, p) {
+          const E = data.euler, Tr = data.exact, N = E.n, hh = E.h;
+          const fr = plotFrame(ctx, w, h, 6.2, Math.max(Tr.maxR, E.maxR) * 1.06, 'R (rabbits)', 't (time units)');
+          const X = fr.X, Y = fr.Y;
+          ctx.lineWidth = 2.2; ctx.strokeStyle = C.blue; trace(ctx, Tr, 0, Tr.T, t => X(t), (t, R) => Y(R));
+          const k = p * N, m = Math.min(N, Math.floor(k + 1e-9)), part = m >= N ? 0 : k - m;
+          ctx.strokeStyle = C.pred; ctx.lineWidth = 3; ctx.beginPath();
+          for (let i = 1; i <= m; i++) { const tr = Engine.sample(Tr, E.t[i]).R; ctx.moveTo(X(E.t[i]), Y(E.R[i])); ctx.lineTo(X(E.t[i]), Y(tr)); }
+          ctx.stroke();
+          let sl = 0;
+          if (m < N) {
+            sl = (E.R[m + 1] - E.R[m]) / hh;
+            ctx.setLineDash([5, 4]); ctx.strokeStyle = '#B7791F'; ctx.lineWidth = 1.4; ctx.beginPath();
+            ctx.moveTo(X(E.t[m] - 0.5), Y(E.R[m] - 0.5 * sl)); ctx.lineTo(X(E.t[m] + hh + 0.5), Y(E.R[m] + (hh + 0.5) * sl)); ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(X(0), Y(E.R[0]));
+          for (let i = 1; i <= m; i++) ctx.lineTo(X(E.t[i]), Y(E.R[i]));
+          if (m < N) ctx.lineTo(X(E.t[m] + part * hh), Y(E.R[m] + part * hh * sl));
+          ctx.stroke();
+          ctx.fillStyle = C.ink; for (let i = 0; i <= m; i++) ctx.fillRect(X(E.t[i]) - 3.5, Y(E.R[i]) - 3.5, 7, 7);
+          ctx.font = MONO; ctx.textAlign = 'left';
+          const err = m > 0 ? Math.abs(E.R[m] - Engine.sample(Tr, E.t[m]).R) : 0;
+          ctx.fillStyle = C.ink; ctx.fillText('h = ' + hh + '   step ' + m + ' of ' + N, fr.m.l + 10, fr.m.t + 16);
+          ctx.fillStyle = C.pred; ctx.fillText('error = ' + err.toFixed(1) + ' rabbits', fr.m.l + 10, fr.m.t + 34);
+        }
+
+        // 5. RK4. In every step: k1..k4 appear one by one, are blended into one middle line, then vanish.
+        //    The middle line stays, and the next step starts from its end until the curve is complete.
+        function drawRK4(ctx, w, h, p) {
+          const Tr = data.exact, rk = data.rk, hh = rk.h, N = rk.steps.length;
+          let ymax = Tr.maxR; rk.steps.forEach(st => { ymax = Math.max(ymax, st.R, st.R1, st.eu); }); ymax *= 1.08;
+          const fr = plotFrame(ctx, w, h, rk.T + 0.2, ymax, 'R (rabbits)', 't (time units)');
+          const X = fr.X, Y = fr.Y;
+          ctx.lineWidth = 2.2; ctx.strokeStyle = C.blue; trace(ctx, Tr, 0, rk.T + 0.2, t => X(t), (t, R) => Y(R));
+          ctx.setLineDash([2, 5]); ctx.lineWidth = 1; ctx.strokeStyle = '#8FAACB';
+          for (let j = 0; j <= N; j++) { const x = Math.round(X(j * hh)) + .5; ctx.beginPath(); ctx.moveTo(x, fr.m.t); ctx.lineTo(x, fr.m.t + fr.ph); ctx.stroke(); }
+          ctx.setLineDash([]);
+          const pos = clamp(p, 0, 1) * N, cur = Math.min(N - 1, Math.floor(pos + 1e-9)), u = clamp(pos - cur, 0, 1);
+          const mid = (st, frac, wd) => {
+            ctx.strokeStyle = C.ink; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(X(st.t0), Y(st.R));
+            ctx.lineTo(X(st.t0 + hh * frac), Y(st.R + hh * frac * st.kavg)); ctx.stroke();
+          };
+          // finished steps: only the middle line remains
+          for (let j = 0; j < cur; j++) mid(rk.steps[j], 1, 3.6);
+          ctx.fillStyle = C.ink; for (let j = 0; j <= cur; j++) ctx.fillRect(X(rk.steps[j].t0) - 3.5, Y(rk.steps[j].R) - 3.5, 7, 7);
+          // current step
+          const st = rk.steps[cur], a = clamp(u / 0.56, 0, 1) * 4, g = clamp((u - 0.56) / 0.16, 0, 1), fade = 1 - clamp((u - 0.74) / 0.14, 0, 1);
+          const WT = [1, 2, 2, 1];
+          ctx.font = MONO;
+          if (fade > 0) {
+            ctx.globalAlpha = fade;
+            for (let j = 0; j < 4; j++) {
+              const loc = clamp(a - j, 0, 1); if (loc <= 0) continue;
+              const kR = st.ks[j][0], tp = st.pts[j][0], Rp = st.pts[j][1], hl = 0.36 * hh * loc;
+              if (j > 0) {
+                ctx.setLineDash([3, 4]); ctx.lineWidth = 1.2; ctx.strokeStyle = KCOL[j - 1];
+                ctx.beginPath(); ctx.moveTo(X(st.t0), Y(st.R)); ctx.lineTo(X(lerp(st.t0, tp, loc)), Y(lerp(st.R, Rp, loc))); ctx.stroke(); ctx.setLineDash([]);
+              }
+              ctx.strokeStyle = KCOL[j]; ctx.lineWidth = 3.4; ctx.beginPath();
+              ctx.moveTo(X(tp - hl), Y(Rp - hl * kR)); ctx.lineTo(X(tp + hl), Y(Rp + hl * kR)); ctx.stroke();
+              dot(ctx, X(tp), Y(Rp), 3.5 + (g > 0 ? WT[j] * 1.2 : 0), KCOL[j]);
+            }
+            ctx.globalAlpha = 1;
+          }
+          if (g > 0) { mid(st, g, 4.4); }
+          if (g >= 1) { ctx.fillStyle = C.ink; ctx.fillRect(X(st.t0 + hh) - 4, Y(st.R1) - 4, 8, 8); }
+          // Euler and exact value at the end of the step, for comparison
+          const cmp = clamp((u - 0.74) / 0.12, 0, 1);
+          if (cmp > 0) {
+            ctx.globalAlpha = cmp; const xe = X(st.t0 + hh), ye = Y(st.eu), yr = Y(st.R1), eAbove = ye < yr;
+            ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.strokeRect(xe - 4, ye - 4, 8, 8);
+            ctx.textAlign = 'left'; ctx.fillStyle = C.ink;
+            ctx.fillText('Euler', xe + 10, ye + (eAbove ? -6 : 14)); ctx.fillText('RK4', xe + 10, yr + (eAbove ? 14 : -6));
+            const tr = Engine.sample(Tr, st.t0 + hh).R; ctx.beginPath(); ctx.arc(xe, Y(tr), 7, 0, 6.2832); ctx.strokeStyle = C.blue; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          // readout (top right, clear of the curve)
+          ctx.textAlign = 'right'; const tx = w - fr.m.r - 8, ty = fr.m.t + 16;
+          ctx.fillStyle = C.ink; ctx.fillText('step ' + (cur + 1) + ' of ' + N, tx, ty);
+          for (let j = 0; j < 4; j++) {
+            const loc = clamp(a - j, 0, 1); if (loc <= 0) continue;
+            ctx.globalAlpha = fade; ctx.fillStyle = KCOL[j]; ctx.fillText('k' + (j + 1) + ' = ' + f(st.ks[j][0], 2), tx, ty + 18 * (j + 1));
+          }
+          ctx.globalAlpha = 1;
+          if (g > 0) { ctx.fillStyle = C.ink; ctx.fillText('middle k = ' + f(st.kavg, 2), tx, ty + 18 * 5); }
+          dot(ctx, X(0), Y(rk.steps[0].R), 4.5, C.cream);
+        }
+
+        // 6. An orbit circling the equilibrium; inset shows λ = ± iω.
+        function drawOrbit(ctx, w, h, p) {
+          const O = data.orbits, main = O[1];
+          const fr = plotFrame(ctx, w, h, O[2].maxR * 1.06, O[2].maxW * 1.06, 'W (wolves)', 'R (rabbits)');
+          const fx = (t, R) => fr.X(R), fy = (t, R, W) => fr.Y(W);
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = '#8FAACB'; ctx.lineWidth = 1.4;
+          O.forEach(S => trace(ctx, S, 0, S.T, fx, fy)); ctx.setLineDash([]);
+          const tt = p * main.T;
+          ctx.strokeStyle = C.acc; ctx.lineWidth = 2.6; trace(ctx, main, 0, tt, fx, fy);
+          diamond(ctx, fr.X(EQ.R), fr.Y(EQ.W), 6);
+          ctx.font = MONO; ctx.textAlign = 'left'; ctx.fillStyle = C.ink;
+          ctx.fillText('E = (γ/δ, α/β) = (' + EQ.R + ', ' + EQ.W + ')', fr.X(EQ.R) + 10, fr.Y(EQ.W) + 22);
+          const q = Engine.sample(main, tt); dot(ctx, fr.X(q.R), fr.Y(q.W), 5.5, C.acc);
+          const om = Math.sqrt(base.alpha * base.gamma), per = 2 * Math.PI / om;
+          ctx.fillText('λ = ± ' + om.toFixed(3) + ' i', fr.m.l + 10, fr.m.t + 16);
+          ctx.fillText('T = ' + per.toFixed(2) + '   turns: ' + (tt / per).toFixed(1), fr.m.l + 10, fr.m.t + 34);
+          if (w >= 520) {
+            const sz = 96, bx = w - sz - fr.m.r - 8, by = fr.m.t + 6, cx = bx + sz / 2, cy = by + sz / 2, sc = (sz / 2 - 14) / 1.1;
+            ctx.fillStyle = C.cream; ctx.fillRect(bx, by, sz, sz); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(bx + .5, by + .5, sz, sz);
+            ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx + 6, cy); ctx.lineTo(bx + sz - 6, cy); ctx.moveTo(cx, by + 6); ctx.lineTo(cx, by + sz - 6); ctx.stroke();
+            dot(ctx, cx, cy - om * sc, 4, C.pred); dot(ctx, cx, cy + om * sc, 4, C.pred);
+            ctx.fillStyle = C.ink; ctx.fillText('Re', bx + sz - 26, cy - 4); ctx.fillText('Im', cx + 5, by + 16);
+          }
+        }
+        const DRAW = [drawCycle, null, drawLink, drawEuler, drawRK4, drawOrbit];
+
+        /* ---- Scroll mapping ---- */
+        function progress(st, r) {
+          const vh = window.innerHeight;
+          if (getComputedStyle(st.inner).position === 'sticky') {
+            const top = parseFloat(getComputedStyle(st.inner).top) || 0;
+            const travel = Math.max(1, r.height - st.inner.offsetHeight);
+            // 0 when the frame gets pinned, 1 just before it is released (small hold at the end)
+            return clamp((top - r.top) / (travel * 0.96), 0, 1);
+          }
+          const S = vh * 0.9;
+          return clamp((S - r.top) / (S - 70 + r.height * 0.35), 0, 1);
+        }
+        function update(force) {
+          const vh = window.innerHeight; let act = 0;
+          stages.forEach((st, i) => {
+            const r = st.el.getBoundingClientRect();
+            if (r.top < vh * 0.5) act = i;
+            if (st.el.id === 'st5') {
+              if (r.top < vh * 0.78 && r.bottom > vh * 0.15) st.el.classList.add('eq-in');
+              else if (r.bottom < -80 || r.top > vh + 80) st.el.classList.remove('eq-in');
+            }
+            if (!force && (r.bottom < -200 || r.top > vh + 200)) return;
+            const p = progress(st, r);
+            if (force || Math.abs(p - st.p) > 2e-4) { st.p = p; st.draw(p); }
+          });
+          navLinks.forEach((a, i) => a.classList.toggle('on', i === act));
+        }
+        function onScroll() {
+          if (!active || ticking) return; ticking = true;
+          requestAnimationFrame(() => { ticking = false; update(false); });
+        }
+        let raf3 = 0;
+        function loop3() {      // stage 3 pulses run in real time while the sheet is on screen
+          raf3 = 0; if (!active) return;
+          const st = stages[2], r = st.el.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < window.innerHeight) st.draw(Math.max(0, st.p));
+          raf3 = requestAnimationFrame(loop3);
+        }
+        function setActive(on) {
+          active = on;
+          if (on) { requestAnimationFrame(() => update(true)); if (!REDUCED && !raf3) raf3 = requestAnimationFrame(loop3); }
+          else {
+            if (raf3) { cancelAnimationFrame(raf3); raf3 = 0; }
+            const st5 = $('#st5', root); if (st5) st5.classList.remove('eq-in');
+          }
+        }
+
+        function syncBar() {
+          const bar = $('.topbar');
+          if (bar) document.documentElement.style.setProperty('--tb', bar.offsetHeight + 'px');
+        }
+        function init() {
+          syncBar(); window.addEventListener('resize', syncBar);
+          root = $('#howRoot');
+          root.innerHTML = '<div class="sheet-head"><h2 class="sec-title">How it works</h2><p class="sheet-note">Sheet 3 of 3. Six stages from the idea to the numbers. Each drawing follows your scroll position.</p></div>' +
+            '<nav class="how-index" aria-label="Stages">' + STAGES.map((s, i) => '<a href="#' + s.id + '"><span>' + (i + 1) + '</span>' + s.nav + '</a>').join('') + '</nav>' +
+            STAGES.map(stageHTML).join('');
+          // Data for the drawings (all from the same engine)
+          const o = [{ R0: 30, W0: 10, T: 10 }, { R0: 40, W0: 9, T: 15 }, { R0: 25, W0: 18, T: 16 }].map(c => Engine.run('rk4', P(c)));
+          data = {
+            cycle: Engine.run('rk4', P({ R0: 20, W0: 8, T: 9 })),
+            exact: Engine.run('rk4', P({ R0: 40, W0: 9, dt: 0.01, T: 6.2 })),
+            ladder: Engine.run('rk4', P({ R0: 40, W0: 9, dt: 0.5, T: 9 })),
+            euler: Engine.run('euler', P({ R0: 40, W0: 9, dt: 0.5, T: 6 })),
+            orbits: o
+          };
+          // RK4 demonstration: four steps of h = 1.5 from (R, W) = (40, 9), with all four slopes of each step.
+          const pp = P({}), out = [0, 0], hh = 1.5, nS = 4, steps = []; let R = 40, W = 9;
+          for (let n = 0; n < nS; n++) {
+            const ks = [], t0 = n * hh;
+            Engine.deriv(pp, R, W, out); ks.push(out.slice());
+            Engine.deriv(pp, R + hh / 2 * ks[0][0], W + hh / 2 * ks[0][1], out); ks.push(out.slice());
+            Engine.deriv(pp, R + hh / 2 * ks[1][0], W + hh / 2 * ks[1][1], out); ks.push(out.slice());
+            Engine.deriv(pp, R + hh * ks[2][0], W + hh * ks[2][1], out); ks.push(out.slice());
+            const kR = (ks[0][0] + 2 * ks[1][0] + 2 * ks[2][0] + ks[3][0]) / 6, kW = (ks[0][1] + 2 * ks[1][1] + 2 * ks[2][1] + ks[3][1]) / 6;
+            steps.push({
+              t0: t0, R: R, W: W, ks: ks, kavg: kR, R1: R + hh * kR, W1: W + hh * kW, eu: R + hh * ks[0][0],
+              pts: [[t0, R], [t0 + hh / 2, R + hh / 2 * ks[0][0]], [t0 + hh / 2, R + hh / 2 * ks[1][0]], [t0 + hh, R + hh * ks[2][0]]]
+            });
+            R += hh * kR; W += hh * kW;
+          }
+          data.rk = { h: hh, T: hh * nS, steps: steps };
+          cycleItems = $$('.cycle li', root); navLinks = $$('.how-index a', root);
+          terms = $$('.term', root); box = $('#termBox', root);
+          terms.forEach(t => {
+            const on = () => { userTerm = t.dataset.term; showTerm(userTerm); }, off = () => { userTerm = null; showTerm(autoKey()); };
+            t.addEventListener('pointerenter', on); t.addEventListener('pointerleave', off);
+            t.addEventListener('focus', on); t.addEventListener('blur', off);
+          });
+          stages = $$('.stage', root).map((el, i) => {
+            const cv = $('canvas', el), st = { el: el, inner: $('.stage-inner', el), cv: cv, p: -1 };
+            st.draw = i === 1 ? drawTerms : (p => { const c = prep(cv); DRAW[i](c.ctx, c.w, c.h, p); });
+            return st;
+          });
+          window.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', () => { if (active) update(true); });
+        }
+        return { init: init, setActive: setActive };
+      })();
+
+      /* ==========================================================================
+         Init
+         ========================================================================== */
+      function init() {
+        buildRows();
+        $$('input[name="method"]').forEach(r => r.addEventListener('change', () => { state.method = r.value; markCustom(); syncMethodUI(); schedulePreview(); }));
+        $('#preset').addEventListener('change', e => { if (e.target.value !== 'custom') loadPreset(e.target.value); });
+        $('#runBtn').onclick = () => { Lab.pendingForce = true; Sim.sig = ''; go('lab'); };
+        $$('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
+        bindLab();
+        state.p = Object.assign({}, PRESETS.classic.p); state.method = PRESETS.classic.method;
+        $('#preset').value = 'classic'; $('#preset-note').textContent = PRESETS.classic.note;
+        syncFields(); syncMethodUI(); schedulePreview();
+        const ro = new ResizeObserver(() => { schedulePreview(); Lab.dirty = true; });
+        ro.observe($('#pv')); ro.observe($('#c1'));
+        window.addEventListener('resize', () => { schedulePreview(); Lab.dirty = true; if (typeof Arena !== 'undefined') Arena.resize(); });
+        if (typeof Arena !== 'undefined') Arena.init($('#arena'));
+        if (typeof Splash !== 'undefined') Splash.init();
+        if (typeof How !== 'undefined') How.init();
+        document.fonts && document.fonts.ready.then(() => { schedulePreview(); Lab.dirty = true; });
+      }
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+
+</html>
