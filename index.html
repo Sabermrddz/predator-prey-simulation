@@ -2061,10 +2061,10 @@
               the recent path.</figcaption>
           </figure>
           <figure class="chart fig">
-            <h3 class="panel-h">Euler against RK4</h3>
+            <h3 class="panel-h">Euler error</h3>
             <div class="legend" id="lg3"></div>
-            <canvas id="c3" role="img" aria-label="Euler and RK4 solutions overlaid on identical inputs."></canvas>
-            <figcaption><b>Fig. 3 –</b> Both solvers on identical inputs. Gap now: <span class="mono" id="gap">–</span>
+            <canvas id="c3" role="img" aria-label="Difference between Euler and RK4 populations over time. Hover to read exact values."></canvas>
+            <figcaption><b>Fig. 3 –</b> Gap between Euler and RK4 over time. It grows because Euler's error accumulates. Gap now: <span class="mono" id="gap">–</span>
             </figcaption>
           </figure>
         </div>
@@ -2560,21 +2560,60 @@
         dot(ctx, fr.X(q.R), fr.Y(q.W), 5.5, C.acc);
       }
 
-      /* Chart 3: Euler against RK4 */
+      /* Chart 3: Euler error */
+      const hover3 = { x: null };
       function drawCompare() {
         const { ctx, w, h } = prep($('#c3'));
         const E = Sim.data.euler, K4 = Sim.data.rk4;
-        const fr = plotFrame(ctx, w, h, Sim.params.T, Math.max(E.max, K4.max) * 1.05, 'individuals', 't (time units)');
-        const fx = t => fr.X(t);
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = C.prey; trace(ctx, K4, 0, Sim.t, fx, (t, R) => fr.Y(R));
-        ctx.strokeStyle = C.pred; trace(ctx, K4, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
-        ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
-        ctx.strokeStyle = '#17653A'; trace(ctx, E, 0, Sim.t, fx, (t, R) => fr.Y(R));
-        ctx.strokeStyle = '#9A2B1A'; trace(ctx, E, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
-        ctx.setLineDash([]);
+        if (drawCompare.sig !== Sim.sig) {
+          let maxD = 0;
+          for (let i = 0; i <= E.n; i++) {
+            const dr = Math.abs(E.R[i] - K4.R[i]), dw = Math.abs(E.W[i] - K4.W[i]);
+            if (dr > maxD) maxD = dr;
+            if (dw > maxD) maxD = dw;
+          }
+          drawCompare.sig = Sim.sig;
+          drawCompare.maxD = maxD;
+        }
+        const fr = plotFrame(ctx, w, h, Sim.params.T, Math.max(drawCompare.maxD * 1.08, 0.1), 'difference (individuals)', 't (time units)');
+        const t1 = clamp(Sim.t, 0, E.T), i1 = Math.min(E.n, Math.floor(t1 / E.h + 1e-9));
+        const stride = Math.max(1, Math.floor(i1 / 700));
         const a = Engine.sample(K4, Sim.t), b = Engine.sample(E, Sim.t);
-        $('#gap').textContent = 'ΔR = ' + f(Math.abs(a.R - b.R), 1) + ', ΔW = ' + f(Math.abs(a.W - b.W), 1);
+        const dR = Math.abs(b.R - a.R), dW = Math.abs(b.W - a.W);
+        const drawDiff = (col, byIdx, atEnd) => {
+          ctx.strokeStyle = col; ctx.beginPath();
+          ctx.moveTo(fr.X(0), fr.Y(byIdx(0)));
+          let last = 0;
+          for (let i = stride; i <= i1; i += stride) {
+            ctx.lineTo(fr.X(E.t[i]), fr.Y(byIdx(i)));
+            last = i;
+          }
+          if (last !== i1) ctx.lineTo(fr.X(E.t[i1]), fr.Y(byIdx(i1)));
+          if (i1 < E.n && t1 > E.t[i1] + 1e-9) ctx.lineTo(fr.X(t1), fr.Y(atEnd));
+          ctx.stroke();
+        };
+        ctx.setLineDash([]); ctx.lineWidth = 2.2;
+        drawDiff(C.prey, i => Math.abs(E.R[i] - K4.R[i]), dR);
+        drawDiff(C.pred, i => Math.abs(E.W[i] - K4.W[i]), dW);
+        dot(ctx, fr.X(a.t), fr.Y(dR), 4, C.prey);
+        dot(ctx, fr.X(a.t), fr.Y(dW), 4, C.pred);
+        $('#gap').textContent = 'ΔR = ' + f(dR, 1) + ', ΔW = ' + f(dW, 1);
+        if (hover3.x !== null && Sim.t > 0) {
+          const th = clamp(fr.invX(hover3.x), 0, Sim.t), x = Math.round(fr.X(th)) + .5;
+          const ha = Engine.sample(K4, th), hb = Engine.sample(E, th);
+          const hdr = Math.abs(hb.R - ha.R), hdw = Math.abs(hb.W - ha.W);
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(x, fr.m.t); ctx.lineTo(x, fr.m.t + fr.ph); ctx.stroke(); ctx.setLineDash([]);
+          dot(ctx, x, fr.Y(hdr), 4, C.prey); dot(ctx, x, fr.Y(hdw), 4, C.pred);
+          const lines = ['t = ' + ha.t.toFixed(2), 'ΔR = ' + hdr.toFixed(3), 'ΔW = ' + hdw.toFixed(3)];
+          ctx.font = MONO;
+          const bw = Math.max.apply(null, lines.map(s => ctx.measureText(s).width)) + 16, bh = lines.length * 17 + 8;
+          let bx = x + 12; if (bx + bw > w - 4) bx = x - 12 - bw;
+          const by = fr.m.t + 6;
+          ctx.fillStyle = C.cream; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(bx + .5, by + .5, bw - 1, bh - 1);
+          ctx.fillStyle = C.ink; ctx.textAlign = 'left';
+          lines.forEach((s, i) => ctx.fillText(s, bx + 8, by + 18 + i * 17));
+        }
       }
       function drawCharts() { drawTime(); drawPhase(); drawCompare(); }
 
@@ -2589,7 +2628,7 @@
         if (cmp) l2.push({ c: C.ink, dash: 1, t: 'Orbit, Euler' });
         l2.push({ kind: 'dia', t: 'Equilibrium' }, { kind: 'dot', t: 'Now' });
         $('#lg2').innerHTML = legendHTML(l2);
-        $('#lg3').innerHTML = legendHTML([{ c: C.prey, t: 'R, RK4' }, { c: C.pred, t: 'W, RK4' }, { c: '#17653A', dash: 1, t: 'R, Euler' }, { c: '#9A2B1A', dash: 1, t: 'W, Euler' }]);
+        $('#lg3').innerHTML = legendHTML([{ c: C.prey, t: '|R_Euler − R_RK4|' }, { c: C.pred, t: '|W_Euler − W_RK4|' }]);
       }
 
       /* ==========================================================================
@@ -2877,12 +2916,15 @@
         $('#btnReset').onclick = labReset;
         $('#btnBack').onclick = () => go('setup');
         $$('#speedGrp button').forEach(b => b.onclick = () => { Sim.speed = +b.dataset.speed; syncButtons(); });
-        // Chart 1 crosshair
-        const c1 = $('#c1');
-        const mv = e => { const r = c1.getBoundingClientRect(); hover1.x = e.clientX - r.left; Lab.dirty = true; };
-        c1.addEventListener('pointermove', mv);
-        c1.addEventListener('pointerdown', mv);
-        c1.addEventListener('pointerleave', () => { hover1.x = null; Lab.dirty = true; });
+        // Chart 1 & Chart 3 crosshairs
+        const bindHover = (cv, hv) => {
+          const mv = e => { const r = cv.getBoundingClientRect(); hv.x = e.clientX - r.left; Lab.dirty = true; };
+          cv.addEventListener('pointermove', mv);
+          cv.addEventListener('pointerdown', mv);
+          cv.addEventListener('pointerleave', () => { hv.x = null; Lab.dirty = true; });
+        };
+        bindHover($('#c1'), hover1);
+        bindHover($('#c3'), hover3);
       }
 
       /* ==========================================================================
