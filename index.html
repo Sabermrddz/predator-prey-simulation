@@ -1909,7 +1909,7 @@
       </div>
     </div>
     <div class="sp-plot"><canvas id="spPlot" role="img"
-        aria-label="Interactive phase portrait of rabbits against wolves: closed orbits and live trajectories around the equilibrium (25, 10)."></canvas>
+        aria-label="Interactive cycle map of rabbits against wolves: closed orbits and live trajectories around the equilibrium (25, 10)."></canvas>
     </div>
     <aside class="cartouche sp-t" style="--d:.48s" aria-label="Title block">
       <dl>
@@ -1995,10 +1995,10 @@
               <h3 class="panel-h">Preview</h3>
               <figure class="fig">
                 <canvas id="pv" class="pv-canvas" role="img"
-                  aria-label="Phase portrait preview of the current setup"></canvas>
+                  aria-label="Cycle Map preview of the current setup"></canvas>
                 <div class="pv-read mono" id="pv-read"></div>
                 <div class="pv-note" id="pv-note" hidden></div>
-                <figcaption><b>Fig. 0 –</b> Phase portrait preview: rabbits R against wolves W for the values on this
+                <figcaption><b>Fig. 0 –</b> Cycle Map preview: rabbits R against wolves W for the values on this
                   sheet.</figcaption>
               </figure>
             </section>
@@ -2053,11 +2053,11 @@
             <figcaption><b>Fig. 1 –</b> Population against time. Hover the plot for exact values.</figcaption>
           </figure>
           <figure class="chart fig">
-            <h3 class="panel-h">Phase portrait</h3>
+            <h3 class="panel-h">Cycle Map</h3>
             <div class="legend" id="lg2"></div>
             <canvas id="c2" role="img"
-              aria-label="Phase portrait of rabbits against wolves with equilibrium marker and current state."></canvas>
-            <figcaption><b>Fig. 2 –</b> Phase portrait (R, W). The dashed line is the full orbit; the thick segment is
+              aria-label="Cycle Map of rabbits against wolves with equilibrium marker and current state."></canvas>
+            <figcaption><b>Fig. 2 –</b> Cycle Map (rabbits R against wolves W, also called a phase portrait). The dashed line is the full orbit; the thick segment is
               the recent path.</figcaption>
           </figure>
           <figure class="chart fig">
@@ -2503,15 +2503,15 @@
         const fr = plotFrame(ctx, w, h, Sim.params.T, Math.max(S.max, cmp ? E.max : 0) * 1.05, 'individuals', 't (time units)');
         drawTime.fr = fr;
         const fx = t => fr.X(t);
-        if (cmp) {
-          ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
-          ctx.strokeStyle = C.prey; trace(ctx, E, 0, Sim.t, fx, (t, R) => fr.Y(R));
-          ctx.strokeStyle = C.pred; trace(ctx, E, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
-          ctx.setLineDash([]);
-        }
-        ctx.lineWidth = 2.4;
+        ctx.setLineDash([]); ctx.lineWidth = 3.4;
         ctx.strokeStyle = C.prey; trace(ctx, S, 0, Sim.t, fx, (t, R) => fr.Y(R));
         ctx.strokeStyle = C.pred; trace(ctx, S, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
+        if (cmp) {
+          ctx.setLineDash([7, 5]); ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#0B3D1F'; trace(ctx, E, 0, Sim.t, fx, (t, R) => fr.Y(R));
+          ctx.strokeStyle = '#6E1608'; trace(ctx, E, 0, Sim.t, fx, (t, R, W) => fr.Y(W));
+          ctx.setLineDash([]);
+        }
         const q = Engine.sample(S, Sim.t);
         dot(ctx, fr.X(q.t), fr.Y(q.R), 4, C.prey); dot(ctx, fr.X(q.t), fr.Y(q.W), 4, C.pred);
         if (hover1.x !== null && Sim.t > 0) {
@@ -2581,8 +2581,9 @@
       function setLegends() {
         const cmp = Sim.method === 'compare';
         const nm = Sim.method === 'euler' ? 'Euler' : 'RK4';
-        const l1 = [{ c: C.prey, t: 'Rabbits R' }, { c: C.pred, t: 'Wolves W' }];
-        if (cmp) l1.push({ c: C.prey, dash: 1, t: 'R, Euler' }, { c: C.pred, dash: 1, t: 'W, Euler' });
+        const l1 = cmp
+          ? [{ c: C.prey, t: 'R, RK4 (solid)' }, { c: C.pred, t: 'W, RK4 (solid)' }, { c: '#0B3D1F', dash: 1, t: 'R, Euler (dashed)' }, { c: '#6E1608', dash: 1, t: 'W, Euler (dashed)' }]
+          : [{ c: C.prey, t: 'Rabbits R (' + nm + ')' }, { c: C.pred, t: 'Wolves W (' + nm + ')' }];
         $('#lg1').innerHTML = legendHTML(l1);
         const l2 = [{ c: C.acc, t: 'Orbit, ' + nm }];
         if (cmp) l2.push({ c: C.ink, dash: 1, t: 'Orbit, Euler' });
@@ -3675,7 +3676,7 @@
           const { ctx, w, h } = prep(pcv);
           if (prog < 0) return;
           const fr = plotFrame(ctx, w, h, 100, 40, 'W (wolves)', 'R (rabbits)', null);
-          ctx.font = MONO; ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText('Phase portrait (R, W)', w - fr.m.r, 14);
+          ctx.font = MONO; ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText('Cycle Map (R, W)', w - fr.m.r, 14);
 
           // Faint nullclines + directional vector field
           if (fProg > 0) {
