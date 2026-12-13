@@ -882,19 +882,15 @@
 
     .an-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr))
+      grid-template-columns: repeat(2, minmax(0, 1fr))
     }
 
-    .an-cell:nth-child(3n+1) {
+    .an-cell:nth-child(2n+1) {
       border-left: 0
     }
 
-    .an-cell:nth-child(n+4) {
+    .an-cell:nth-child(n+3) {
       border-top: 1px solid rgba(23, 33, 43, .55)
-    }
-
-    .an-v.an-h {
-      font-size: 16px
     }
 
     .an-cell {
@@ -922,26 +918,18 @@
       margin-top: 2px
     }
 
-    .an-text {
-      padding: 10px 16px 14px;
-      border-top: 1px solid rgba(23, 33, 43, .55);
-      font-size: 16px
-    }
-
-    @media (max-width:1100px) {
+    @media (max-width:520px) {
       .an-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr))
+        grid-template-columns: minmax(0, 1fr)
       }
 
       .an-cell {
         border-left: 0;
-        border-top: 1px solid rgba(23, 33, 43, .35)
+        border-top: 1px solid rgba(23, 33, 43, .55)
       }
-    }
 
-    @media (max-width:520px) {
-      .an-grid {
-        grid-template-columns: minmax(0, 1fr)
+      .an-cell:first-child {
+        border-top: 0
       }
     }
 
@@ -2076,35 +2064,19 @@
               <div class="an-v" id="an-eq">–</div>
             </div>
             <div class="an-cell">
-              <div class="an-l">Eigenvalues</div>
-              <div class="an-v">
-                <div id="an-l1">–</div>
-                <div id="an-l2">–</div>
-              </div>
-            </div>
-            <div class="an-cell">
               <div class="an-l">Stability</div>
               <div class="an-v" id="an-class">–</div>
             </div>
             <div class="an-cell">
-              <div class="an-l">Theoretical period 2π/√(αγ)</div>
-              <div class="an-v" id="an-tp">–</div>
-            </div>
-            <div class="an-cell">
-              <div class="an-l">Measured period</div>
+              <div class="an-l">Cycle length</div>
               <div class="an-v" id="an-mp">–</div>
-              <div class="an-s" id="an-mps"></div>
+              <div class="an-s">time units</div>
             </div>
             <div class="an-cell">
-              <div class="an-l" title="H = δR − γ ln R + βW − α ln W">Drift of H (conserved quantity)</div>
-              <div class="an-v an-h">
-                <div id="an-h1">–</div>
-                <div id="an-h2">–</div>
-              </div>
-              <div class="an-s" id="an-hs"></div>
+              <div class="an-l">Max Euler error</div>
+              <div class="an-v" id="an-err">n/a</div>
             </div>
           </div>
-          <p class="an-text" id="an-text"></p>
         </section>
 
         <section class="panel calc-log" id="calcLogSec" aria-labelledby="h-calc" hidden>
@@ -2649,51 +2621,38 @@
           this.raf = k < 1 ? requestAnimationFrame(this.loop.bind(this)) : 0;
         }
       }
-      const eigFmt = (n) => v => {
-        if (!v) return '–';
-        const im = Math.abs(v[1]) < 1e-6 ? '' : ' ' + (v[1] < 0 ? '−' : '+') + ' ' + f(Math.abs(v[1]), 3) + 'i';
-        return 'λ' + n + ' = ' + f(v[0], 3) + im;
-      };
       const tk = {
         eq: new Ticker($('#an-eq'), v => v ? '(' + f(v[0], 1) + ', ' + f(v[1], 1) + ')' : '–'),
-        l1: new Ticker($('#an-l1'), eigFmt('₁')),
-        l2: new Ticker($('#an-l2'), eigFmt('₂')),
-        tp: new Ticker($('#an-tp'), v => v ? f(v[0], 2) : '–'),
         mp: new Ticker($('#an-mp'), v => v ? f(v[0], 2) : '–')
       };
       const KIND = {
-        center: ['Center', 'Orbits are closed: both populations cycle forever with constant amplitude.'],
-        focus: ['Stable focus', 'The populations spiral in toward the equilibrium. Food limits the cycles.'],
-        node: ['Stable node', 'The populations settle on the equilibrium without oscillating.'],
-        unstable: ['Unstable', 'Small deviations grow. The populations move away from the equilibrium.'],
-        saddle: ['Unstable (saddle)', 'No coexistence point exists. Wolves die out and rabbits settle at K.']
+        center: 'Center',
+        focus: 'Stable focus',
+        node: 'Stable node',
+        unstable: 'Unstable',
+        saddle: 'Unstable (saddle)'
       };
-      // First integral of the classic model: H = δR − γ ln R + βW − α ln W (constant on every orbit when K = 0).
-      const Hfun = (p, R, W) => (R > 0 && W > 0) ? p.delta * R - p.gamma * Math.log(R) + p.beta * W - p.alpha * Math.log(W) : NaN;
-      function hDrift(S, p, t) {
-        const a = Engine.sample(S, 0), b = Engine.sample(S, t), h0 = Hfun(p, a.R, a.W), h1 = Hfun(p, b.R, b.W);
-        return (h1 - h0) / Math.abs(h0) * 100;
-      }
-      const fmtDrift = v => !isFinite(v) ? '–' : Math.abs(v) < 5e-5 ? '≈ 0 %' : (v > 0 ? '+' : '') + f(v, Math.abs(v) < 0.01 ? 4 : 2) + ' %';
       function updateAnalysis() {
         const an = Sim.an;
-        if (Sim.params.K > 0) {
-          $('#an-h1').textContent = 'n/a'; $('#an-h2').textContent = '';
-          $('#an-hs').textContent = 'H is conserved only when K = 0';
-        } else {
-          $('#an-h1').textContent = 'Euler ' + fmtDrift(hDrift(Sim.data.euler, Sim.params, Sim.t));
-          $('#an-h2').textContent = 'RK4 ' + fmtDrift(hDrift(Sim.data.rk4, Sim.params, Sim.t));
-          $('#an-hs').textContent = 'Relative change of H since t = 0';
-        }
         tk.eq.set([an.eq.R, an.eq.W]);
-        tk.l1.set([an.eig[0].re, an.eig[0].im]);
-        tk.l2.set([an.eig[1].re, an.eig[1].im]);
-        tk.tp.set([an.period]);
-        $('#an-class').textContent = KIND[an.kind][0];
+        $('#an-class').textContent = KIND[an.kind];
         const mp = Engine.measuredPeriod(Sim.driver, Sim.t);
         tk.mp.set(mp === null ? null : [mp]);
-        $('#an-mps').textContent = mp === null ? 'Needs two peaks of R(t)' : f((mp - an.period) / an.period * 100, 1) + ' % from theory';
-        $('#an-text').textContent = KIND[an.kind][1];
+        const E = Sim.data.euler, K4 = Sim.data.rk4;
+        if (!E) {
+          $('#an-err').textContent = 'n/a';
+        } else {
+          const i1 = Math.min(E.n, Math.floor(Sim.t / E.h + 1e-9));
+          let c = updateAnalysis.cache;
+          if (!c || c.sig !== Sim.sig || i1 < c.i1) c = updateAnalysis.cache = { sig: Sim.sig, i1: -1, dR: 0, dW: 0 };
+          for (let i = c.i1 + 1; i <= i1; i++) {
+            const dr = Math.abs(E.R[i] - K4.R[i]), dw = Math.abs(E.W[i] - K4.W[i]);
+            if (dr > c.dR) c.dR = dr;
+            if (dw > c.dW) c.dW = dw;
+          }
+          c.i1 = i1;
+          $('#an-err').textContent = 'ΔR = ' + f(c.dR, 1) + '  ·  ΔW = ' + f(c.dW, 1);
+        }
         $('#an-src').textContent = 'solver: ' + (Sim.method === 'euler' ? 'Euler' : Sim.method === 'rk4' ? 'RK4' : 'RK4 (driving), Euler (overlay)');
       }
 
@@ -2791,7 +2750,7 @@
         ctx.strokeStyle = C.acc; ctx.lineWidth = 2; trace(ctx, main, 0, main.T, fx, fy);
         ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(fr.X(p.R0) - 3.5, fr.Y(p.W0) - 3.5, 7, 7);
         diamond(ctx, fr.X(an.eq.R), fr.Y(an.eq.W), 6);
-        $('#pv-read').innerHTML = '<span>E = (' + f(an.eq.R, 1) + ', ' + f(an.eq.W, 1) + ')</span><span>period ' + f(an.period, 2) + '</span><span>' + Math.round(p.T / p.dt) + ' steps</span><span>start □  E ◇</span>';
+        $('#pv-read').innerHTML = '<span>E = (' + f(an.eq.R, 1) + ', ' + f(an.eq.W, 1) + ')</span><span>period ' + f(an.period, 2) + '</span><span>' + Math.round(p.T / p.dt) + ' steps</span>';
         const ex = [];
         if (main.ext.R !== null) ex.push('rabbits fall below one individual at t = ' + f(main.ext.R, 1));
         if (main.ext.W !== null) ex.push('wolves fall below one individual at t = ' + f(main.ext.W, 1));
