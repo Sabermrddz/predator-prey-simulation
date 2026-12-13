@@ -2064,8 +2064,7 @@
             <h3 class="panel-h">Euler error</h3>
             <div class="legend" id="lg3"></div>
             <canvas id="c3" role="img" aria-label="Difference between Euler and RK4 populations over time. Hover to read exact values."></canvas>
-            <figcaption><b>Fig. 3 –</b> Gap between Euler and RK4 over time. It grows because Euler's error accumulates. Gap now: <span class="mono" id="gap">–</span>
-            </figcaption>
+            <figcaption><b>Fig. 3 –</b> Gap between Euler and RK4 over time. It grows because Euler's error accumulates.</figcaption>
           </figure>
         </div>
 
@@ -2597,7 +2596,6 @@
         drawDiff(C.pred, i => Math.abs(E.W[i] - K4.W[i]), dW);
         dot(ctx, fr.X(a.t), fr.Y(dR), 4, C.prey);
         dot(ctx, fr.X(a.t), fr.Y(dW), 4, C.pred);
-        $('#gap').textContent = 'ΔR = ' + f(dR, 1) + ', ΔW = ' + f(dW, 1);
         if (hover3.x !== null && Sim.t > 0) {
           const th = clamp(fr.invX(hover3.x), 0, Sim.t), x = Math.round(fr.X(th)) + .5;
           const ha = Engine.sample(K4, th), hb = Engine.sample(E, th);
