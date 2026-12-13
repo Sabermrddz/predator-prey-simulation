@@ -2328,8 +2328,8 @@
         delta: { sym: 'δ', name: 'Wolf gain', min: 0.005, max: 0.1, step: 0.001, dec: 3 },
         gamma: { sym: 'γ', name: 'Wolf death', min: 0.1, max: 2, step: 0.01, dec: 2 },
         K: { sym: 'K', name: 'Carrying capacity', hint: '0 = no limit', min: 0, max: 300, step: 1, dec: 0 },
-        R0: { sym: 'R₀', name: 'Rabbits at start', min: 1, max: 200, step: 1, dec: 0 },
-        W0: { sym: 'W₀', name: 'Wolves at start', min: 1, max: 100, step: 1, dec: 0 },
+        R0: { sym: 'R₀', name: 'Rabbits at start', min: 2, max: 200, step: 1, dec: 0 },
+        W0: { sym: 'W₀', name: 'Wolves at start', min: 2, max: 100, step: 1, dec: 0 },
         dt: { sym: 'Δt', name: 'Time step', min: 0.001, max: 0.5, step: 0.001, dec: 3 },
         T: { sym: 'T', name: 'Total time', min: 10, max: 200, step: 1, dec: 0 },
         speed: { sym: '×', name: 'Playback speed', min: 0.25, max: 4, step: 0.25, dec: 2 }
@@ -2752,8 +2752,8 @@
         diamond(ctx, fr.X(an.eq.R), fr.Y(an.eq.W), 6);
         $('#pv-read').innerHTML = '<span>E = (' + f(an.eq.R, 1) + ', ' + f(an.eq.W, 1) + ')</span><span>period ' + f(an.period, 2) + '</span><span>' + Math.round(p.T / p.dt) + ' steps</span>';
         const ex = [];
-        if (main.ext.R !== null) ex.push('rabbits fall below one individual at t = ' + f(main.ext.R, 1));
-        if (main.ext.W !== null) ex.push('wolves fall below one individual at t = ' + f(main.ext.W, 1));
+        if (main.ext.R !== null) ex.push('rabbits fall below 0.5 individuals at t = ' + f(main.ext.R, 1));
+        if (main.ext.W !== null) ex.push('wolves fall below 0.5 individuals at t = ' + f(main.ext.W, 1));
         const note = $('#pv-note');
         note.hidden = !ex.length;
         if (ex.length) note.textContent = 'Extinction in this run: ' + ex.join('; ') + '.';
@@ -2825,8 +2825,8 @@
         $('#tlText').textContent = 't ' + Sim.t.toFixed(1) + ' / ' + Sim.params.T;
         // Extinction notice (appears when playback reaches the event)
         const S = Sim.driver, msgs = [];
-        if (S.ext.R !== null && Sim.t >= S.ext.R) msgs.push('Rabbits fall below one individual at t = ' + S.ext.R.toFixed(1) + '.');
-        if (S.ext.W !== null && Sim.t >= S.ext.W) msgs.push('Wolves fall below one individual at t = ' + S.ext.W.toFixed(1) + '.');
+        if (S.ext.R !== null && Sim.t >= S.ext.R) msgs.push('Rabbits fall below 0.5 individuals at t = ' + S.ext.R.toFixed(1) + '.');
+        if (S.ext.W !== null && Sim.t >= S.ext.W) msgs.push('Wolves fall below 0.5 individuals at t = ' + S.ext.W.toFixed(1) + '.');
         const key = msgs.join('|'), n = $('#notice');
         if (key !== Lab.shownExt) {
           Lab.shownExt = key;
@@ -4040,8 +4040,8 @@
             const cr = easeOut(clamp((p - 0.3) * 6, 0, 1));
             if (cr > 0) {
               ctx.save(); ctx.translate(xm, by + bh + 26); ctx.rotate(-0.04); ctx.scale(0.6 + 0.4 * cr, 0.6 + 0.4 * cr);
-              const tw = small ? 210 : 250; ctx.lineWidth = 3; ctx.strokeStyle = C.red; ctx.strokeRect(-tw / 2, -15, tw, 30);
-              ctx.fillStyle = C.red; ctx.font = '700 ' + (small ? 13 : 15) + 'px "JetBrains Mono", monospace'; ctx.fillText('NO SIMPLE FORMULA', 0, 6); ctx.restore();
+              const tw = small ? 210 : 250; ctx.lineWidth = 3; ctx.strokeStyle = C.pred; ctx.strokeRect(-tw / 2, -15, tw, 30);
+              ctx.fillStyle = C.pred; ctx.font = '700 ' + (small ? 13 : 15) + 'px "JetBrains Mono", monospace'; ctx.fillText('NO SIMPLE FORMULA', 0, 6); ctx.restore();
             }
             ctx.globalAlpha = 1;
           }
